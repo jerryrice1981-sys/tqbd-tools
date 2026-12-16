@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Process Capability &amp; Stability Simulator — The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-chart: #d4924a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --radius-sm: 5px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sim-app {
+    max-width: 1460px;
+    margin: 0 auto;
+    padding: 14px 16px 28px;
+  }
+
+  /* Header */
+  .sim-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    margin-bottom: 10px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 5px solid var(--tqbd-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .sim-left-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .sim-right-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .sim-brand-caption {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--tqbd-label);
+    letter-spacing: 0.15px;
+    max-width: 260px;
+    line-height: 1.4;
+  }
+
+  .sim-title {
+    margin: 0;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 23px;
+    line-height: 1.15;
+    color: var(--tqbd-primary);
+  }
+
+  .sim-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-alert);
+    padding-bottom: 1px;
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Scenarios Bar */
+  .scenarios-bar {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .scenarios-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .scenarios-label {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--tqbd-primary);
+    margin-right: 4px;
+  }
+
+  .scenario-btn {
+    appearance: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .scenario-btn:hover {
+    background: var(--tqbd-muted);
+    border-color: var(--tqbd-primary);
+  }
+
+  .scenario-btn.active {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .scenario-note {
+    font-size: 11.5px;
+    color: var(--tqbd-label);
+    padding-top: 2px;
+  }
+
+  .scenario-note strong {
+    color: var(--tqbd-text);
+  }
+
+  .card-header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-icon {
+    padding: 3px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    color: var(--tqbd-label);
+  }
+
+  .btn-icon:hover {
+    color: var(--tqbd-primary);
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--tqbd-muted);
+    border-color: var(--tqbd-primary);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #734c20;
+    border-color: #734c20;
+  }
+
+  .btn-accent {
+    background: var(--tqbd-accent);
+    border-color: var(--tqbd-accent);
+    color: var(--tqbd-bg);
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: #4b654b;
+    border-color: #4b654b;
+  }
+
+  .btn-sm {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--tqbd-secondary);
+  }
+
+  .card-title {
+    margin: 0;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+    color: var(--tqbd-text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-subtitle {
+    font-size: 11px;
+    color: var(--tqbd-label);
+    font-weight: 500;
+  }
+
+  /* Status Pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+    transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pill-good {
+    background: rgba(92, 122, 92, 0.16);
+    color: #3d593d;
+    border: 1px solid rgba(92, 122, 92, 0.45);
+  }
+
+  .pill-warn {
+    background: rgba(200, 103, 58, 0.18);
+    color: #9e4820;
+    border: 1px solid rgba(200, 103, 58, 0.55);
+  }
+
+  .pill-bad {
+    background: rgba(216, 68, 38, 0.16);
+    color: #a82b12;
+    border: 1px solid rgba(216, 68, 38, 0.65);
+  }
+
+  /* Normality Card Light-Up States */
+  .normality-card {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    border-width: 2px;
+  }
+
+  .normality-card.state-normal {
+    border-color: var(--tqbd-accent);
+    box-shadow: 0 0 0 2px rgba(92, 122, 92, 0.12), var(--shadow-card);
+  }
+
+  .normality-card.state-borderline {
+    border-color: var(--tqbd-alert);
+    box-shadow: 0 0 0 3px rgba(200, 103, 58, 0.22), 0 4px 16px rgba(200, 103, 58, 0.18);
+    background: #f8efe6;
+  }
+
+  .normality-card.state-nonnormal {
+    border-color: var(--tqbd-terracotta);
+    box-shadow: 0 0 0 3px rgba(216, 68, 38, 0.28), 0 4px 20px rgba(216, 68, 38, 0.24);
+    background: #faece8;
+    animation: normPulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes normPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(216, 68, 38, 0.25), 0 4px 18px rgba(216, 68, 38, 0.20); }
+    50% { box-shadow: 0 0 0 5px rgba(216, 68, 38, 0.42), 0 4px 24px rgba(216, 68, 38, 0.32); }
+  }
+
+  .normality-metrics {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    border-radius: var(--radius-md);
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .normality-metrics .ad-val {
+    font-weight: 700;
+    color: var(--tqbd-text);
+  }
+
+  /* Grid Layout Matching Wireframe */
+  .top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.15fr) minmax(305px, 0.95fr);
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: stretch;
+  }
+
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2.5fr) minmax(305px, 0.95fr);
+    gap: 12px;
+    margin-bottom: 10px;
+    align-items: start;
+  }
+
+  .bottom-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Canvas Wrappers */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 250px;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .canvas-wrap.spc-canvas {
+    height: 122px;
+    min-height: 122px;
+    flex: none;
+  }
+
+  .card.compact-card {
+    padding: 10px 13px;
+  }
+
+  .card.compact-card .card-header {
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+  }
+
+  .card.compact-card .limits-grid {
+    margin-bottom: 7px;
+  }
+
+  .card.compact-card .limit-box {
+    padding: 4px 6px;
+  }
+
+  .card.compact-card .limit-box .val {
+    font-size: 13px;
+  }
+
+  .card.compact-card .slider-list {
+    gap: 6px;
+  }
+
+  .card.compact-card .violations-box {
+    max-height: 76px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Legend Bar */
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 7px;
+    font-size: 11px;
+    color: var(--tqbd-label);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-swatch {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .legend-swatch.box {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+  }
+
+  .legend-swatch.dashed {
+    background: transparent !important;
+    border-top: 2px dashed var(--tqbd-accent);
+    height: 0;
+  }
+
+  /* Spec & Capability Panel */
+  .tol-modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--tqbd-muted);
+    padding: 3px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--tqbd-secondary);
+    margin-bottom: 8px;
+  }
+
+  .tol-btn {
+    border: none;
+    background: transparent;
+    color: var(--tqbd-label);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 4px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .tol-btn.active {
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .hard-limit-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 9px;
+    padding: 6px 8px;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    font-size: 11px;
+  }
+
+  .hard-limit-bar label {
+    font-weight: 700;
+    color: var(--tqbd-label);
+    white-space: nowrap;
+  }
+
+  .hard-limit-bar select,
+  .hard-limit-bar input[type="number"] {
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--tqbd-text);
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: 4px;
+    padding: 3px 6px;
+  }
+
+  .hard-limit-bar select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .hard-limit-bar input[type="number"] {
+    width: 64px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Stats Table */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-muted);
+    border-radius: 5px;
+    font-size: 11.5px;
+  }
+
+  .stat-row.editable {
+    border-color: var(--tqbd-border);
+    background: #fffdf9;
+  }
+
+  .stat-row.disabled {
+    opacity: 0.45;
+  }
+
+  .stat-label {
+    color: var(--tqbd-label);
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .stat-val {
+    font-weight: 700;
+    color: var(--tqbd-text);
+  }
+
+  .stat-val.good { color: #3d593d; }
+  .stat-val.warn { color: #b55427; }
+  .stat-val.bad  { color: var(--tqbd-terracotta); }
+
+  .spec-input {
+    width: 68px;
+    text-align: right;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--tqbd-primary);
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: 1px dashed var(--tqbd-border);
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spec-input:focus {
+    outline: none;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-primary);
+  }
+
+  /* Sliders */
+  .slider-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .slider-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 11.5px;
+  }
+
+  .slider-label {
+    font-weight: 700;
+    color: var(--tqbd-text);
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-weight: 700;
+    color: var(--tqbd-primary);
+    font-variant-numeric: tabular-nums;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--tqbd-secondary);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tqbd-primary);
+    border: 2px solid var(--tqbd-bg);
+    box-shadow: 0 1px 4px rgba(44, 36, 22, 0.35);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    background: var(--tqbd-alert);
+    transform: scale(1.12);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tqbd-primary);
+    border: 2px solid var(--tqbd-bg);
+    box-shadow: 0 1px 4px rgba(44, 36, 22, 0.35);
+  }
+
+  /* Control Limits Mini Card */
+  .limits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .limit-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 6px 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .limit-box .lbl {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--tqbd-label);
+    letter-spacing: 0.6px;
+  }
+
+  .limit-box .val {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--tqbd-text);
+    margin-top: 1px;
+  }
+
+  .limit-box.cl .val { color: var(--tqbd-accent); }
+  .limit-box.ucl .val, .limit-box.lcl .val { color: var(--tqbd-terracotta); }
+
+  /* Active Violations Box */
+  .violations-box {
+    flex: 1;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    font-size: 11.5px;
+    overflow-y: auto;
+    max-height: 130px;
+  }
+
+  .violations-box ul {
+    margin: 4px 0 0;
+    padding-left: 16px;
+  }
+
+  .violations-box li {
+    margin-bottom: 3px;
+    color: #9e2d15;
+    font-weight: 600;
+  }
+
+  /* Subgroup Data Table */
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    background: var(--tqbd-bg);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    min-width: 960px;
+  }
+
+  .data-table th,
+  .data-table td {
+    border: 1px solid var(--tqbd-secondary);
+    padding: 3px 4px;
+    text-align: center;
+  }
+
+  .data-table thead th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 5px 4px;
+  }
+
+  .data-table .row-hdr {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-text);
+    font-weight: 700;
+    text-align: left;
+    padding-left: 8px;
+    white-space: nowrap;
+    width: 68px;
+  }
+
+  .data-table td.cell-edit {
+    padding: 0;
+    background: #fffdf9;
+  }
+
+  .data-table td.cell-edit input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--tqbd-text);
+    padding: 4px 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table td.cell-edit input:focus {
+    outline: 2px solid var(--tqbd-primary);
+    outline-offset: -2px;
+    background: #fff7eb;
+  }
+
+  .data-table td.cell-override {
+    background: rgba(212, 146, 74, 0.25);
+  }
+
+  .data-table td.cell-override input {
+    font-weight: 700;
+    color: var(--tqbd-primary);
+  }
+
+  .data-table tr.summary-row td {
+    background: var(--tqbd-surface);
+    font-weight: 700;
+    color: var(--tqbd-text);
+  }
+
+  .data-table td.ooc-cell {
+    background: rgba(216, 68, 38, 0.18) !important;
+    color: #9e260e !important;
+  }
+
+  /* Break the Rules Panel */
+  .rules-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .rules-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .rules-table th,
+  .rules-table td {
+    border: 1px solid var(--tqbd-secondary);
+    padding: 7px 8px;
+    text-align: center;
+  }
+
+  .rules-table th {
+    background: var(--tqbd-muted);
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--tqbd-text);
+  }
+
+  .rules-table th .rule-sub {
+    display: block;
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--tqbd-label);
+    margin-top: 2px;
+  }
+
+  .rules-table td.rule-row-lbl {
+    background: var(--tqbd-muted);
+    font-weight: 700;
+    color: var(--tqbd-primary);
+    text-align: left;
+    padding-left: 10px;
+    width: 82px;
+  }
+
+  .rule-check {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--tqbd-terracotta);
+    cursor: pointer;
+  }
+
+  .rules-guide {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: var(--tqbd-label);
+    line-height: 1.5;
+  }
+
+  .rules-guide strong {
+    color: var(--tqbd-text);
+  }
+
+  /* Floating Tooltip */
+  .chart-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    background: var(--tqbd-text);
+    color: var(--tqbd-bg);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    box-shadow: 0 6px 18px rgba(44, 36, 22, 0.3);
+    border: 1px solid var(--tqbd-primary);
+    max-width: 260px;
+    display: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-tooltip .tt-title {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    color: var(--tqbd-chart);
+    margin-bottom: 2px;
+  }
+
+  .chart-tooltip .tt-alert {
+    color: #ff9c87;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1160px) {
+    .top-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .right-stack {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .chart-row {
+      grid-template-columns: 1fr;
+    }
+    .rules-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .sim-header {
+      grid-template-columns: 1fr;
+    }
+    .sim-right-brand {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .top-row,
+    .right-stack {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="sim-app">
+  <!-- Header -->
+  <header class="sim-header">
+    <div class="sim-left-group">
+      <h1 class="sim-title">Process Capability <span>&amp; Stability Simulator</span></h1>
+      <div class="sim-actions">
+        <button class="btn btn-primary" id="btnNewSample" type="button">New Random Sample</button>
+        <button class="btn btn-accent" id="btnResetCentered" type="button">Reset to Centered (1.33)</button>
+        <button class="btn" id="btnExportCSV" type="button">Export CSV</button>
+        <button class="btn" id="btnDownloadSlide" type="button">Download Charts PNG</button>
+        <button class="btn" id="btnClearOverrides" type="button" disabled>Clear Manual Edits (<span id="overrideCount">0</span>)</button>
+      </div>
+    </div>
+    <div class="sim-right-brand">
+      <span class="sim-brand-caption">Interactive SPC &amp; Capability Teaching Simulator<br />(20 Subgroups &times; n = 5)</span>
+    </div>
+  </header>
+
+  <!-- Preset Teaching Scenarios -->
+  <section class="scenarios-bar" aria-label="Preset Teaching Scenarios">
+    <div class="scenarios-row">
+      <span class="scenarios-label">Teaching Scenarios:</span>
+      <button type="button" class="scenario-btn active" data-scenario="centered">Centered &amp; Capable (1.33)</button>
+      <button type="button" class="scenario-btn" data-scenario="capable_unstable">Capable but Unstable</button>
+      <button type="button" class="scenario-btn" data-scenario="off_center">Stable but Off-Center</button>
+      <button type="button" class="scenario-btn" data-scenario="between_drift">Between-Subgroup Drift</button>
+      <button type="button" class="scenario-btn" data-scenario="hard_boundary">Hard Boundary Skew</button>
+      <button type="button" class="scenario-btn" data-scenario="sorted_screened">100% Inspection Sorting</button>
+      <button type="button" class="scenario-btn" data-scenario="within_spread">Excessive Common-Cause Spread</button>
+    </div>
+    <div class="scenario-note" id="scenarioNote">
+      <strong>Centered &amp; Capable (1.33):</strong> Statistically stable, normal distribution centered on Target with Cp = Cpk = Pp = Ppk = 1.33.
+    </div>
+  </section>
+
+  <!-- Row 1: Histogram | Normality Plot | Capability Stats + Distribution Sliders -->
+  <section class="top-row">
+    <!-- Histogram -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Histogram with Fitted Curve</h2>
+          <span class="card-subtitle">Overall vs. Within-Subgroup Normal Fit</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="capStatusPill"><span class="pill-dot"></span>Capable</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="histCanvas" data-dl-title="Histogram with Fitted Curve" title="Download Histogram as PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="histWrap">
+        <canvas id="histCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch box" style="background:#d4924a;border:1px solid #8b5e2a"></span>Data</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#2c2416"></span>Overall Fit</span>
+        <span class="legend-item"><span class="legend-swatch dashed"></span>Within Fit</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#D84426"></span>LSL / USL</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#5c7a5c"></span>Target</span>
+      </div>
+    </div>
+
+    <!-- Normality Plot -->
+    <div class="card normality-card state-normal" id="normalityCard">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Normality Plot</h2>
+          <span class="card-subtitle">Normal Probability Plot (95% CI)</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="normStatusPill"><span class="pill-dot"></span>Normal</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="normCanvas" data-dl-title="Normality Plot" title="Download Normality Plot as PNG">PNG</button>
+        </div>
+      </div>
+      <div class="normality-metrics">
+        <span>Anderson-Darling (AD): <span class="ad-val" id="adStatVal">0.24</span></span>
+        <span>p-value: <span class="ad-val" id="adPVal">0.782</span></span>
+      </div>
+      <div class="canvas-wrap" id="normWrap">
+        <canvas id="normCanvas"></canvas>
+      </div>
+      <div class="legend-bar">
+        <span class="legend-item"><span class="legend-swatch box" style="background:#8b5e2a;border-radius:50%"></span>Observations</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#5c7a5c"></span>Normal Line &amp; 95% CI</span>
+      </div>
+    </div>
+
+    <!-- Right Stack: Capability Table + Distribution Sliders -->
+    <div class="right-stack">
+      <!-- Spec & Capability Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Specifications &amp; Capability</h2>
+          <span class="card-subtitle">Edit LSL / USL / Target</span>
+        </div>
+
+        <!-- Tolerance Mode -->
+        <div class="tol-modes" role="group" aria-label="Tolerance Mode">
+          <button type="button" class="tol-btn active" data-tol="bilateral">Bilateral</button>
+          <button type="button" class="tol-btn" data-tol="upper">Upper Only</button>
+          <button type="button" class="tol-btn" data-tol="lower">Lower Only</button>
+        </div>
+
+        <!-- Hard Limit -->
+        <div class="hard-limit-bar">
+          <label for="hardLimitMode">Hard Limit:</label>
+          <select id="hardLimitMode">
+            <option value="none">None</option>
+            <option value="lower">Lower Floor (Physical)</option>
+            <option value="upper">Upper Ceiling (Physical)</option>
+            <option value="screened">Screened at LSL / USL</option>
+          </select>
+          <input type="number" id="hardLimitVal" step="0.5" value="6.00" title="Physical hard boundary value" style="display:none" />
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-row editable" id="rowLSL">
+            <span class="stat-label">LSL</span>
+            <input type="number" class="spec-input" id="inputLSL" step="0.25" value="6.00" />
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">% &lt; LSL</span>
+            <span class="stat-val" id="valPctLSL">0.00%</span>
+          </div>
+
+          <div class="stat-row editable" id="rowUSL">
+            <span class="stat-label">USL</span>
+            <input type="number" class="spec-input" id="inputUSL" step="0.25" value="14.00" />
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">% &gt; USL</span>
+            <span class="stat-val" id="valPctUSL">0.00%</span>
+          </div>
+
+          <div class="stat-row editable">
+            <span class="stat-label">Target</span>
+            <input type="number" class="spec-input" id="inputTarget" step="0.25" value="10.00" />
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Cpk Lower</span>
+            <span class="stat-val" id="valCpkL">1.33</span>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">Mean</span>
+            <span class="stat-val" id="valMean">10.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Cpk Upper</span>
+            <span class="stat-val" id="valCpkU">1.33</span>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">Std Dev (All)</span>
+            <span class="stat-val" id="valStdOverall">1.00</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Std Dev (W/in)</span>
+            <span class="stat-val" id="valStdWithin">1.00</span>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">Cp</span>
+            <span class="stat-val good" id="valCp">1.33</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Pp</span>
+            <span class="stat-val good" id="valPp">1.33</span>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">Cpk</span>
+            <span class="stat-val good" id="valCpk">1.33</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-label">Ppk</span>
+            <span class="stat-val good" id="valPpk">1.33</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Distribution Sliders Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Distribution Sliders</h2>
+          <span class="card-subtitle">Double-click label to reset</span>
+        </div>
+        <div class="slider-list">
+          <div class="slider-item">
+            <div class="slider-top">
+              <label class="slider-label" for="sliderMean" data-reset="0">Mean Shift</label>
+              <span class="slider-val" id="readoutMean">0.00&sigma;</span>
+            </div>
+            <input type="range" id="sliderMean" min="-3.5" max="3.5" step="0.05" value="0" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <label class="slider-label" for="sliderVar" data-reset="1">Variation Shift</label>
+              <span class="slider-val" id="readoutVar">1.00&times;</span>
+            </div>
+            <input type="range" id="sliderVar" min="0.4" max="2.5" step="0.05" value="1" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <label class="slider-label" for="sliderSkew" data-reset="0">Skewness Shift</label>
+              <span class="slider-val" id="readoutSkew">0.00</span>
+            </div>
+            <input type="range" id="sliderSkew" min="-1.6" max="1.6" step="0.05" value="0" />
+          </div>
+
+          <div class="slider-item">
+            <div class="slider-top">
+              <label class="slider-label" for="sliderKurt" data-reset="0">Kurtosis Shift</label>
+              <span class="slider-val" id="readoutKurt">0.00</span>
+            </div>
+            <input type="range" id="sliderKurt" min="-1.0" max="1.6" step="0.05" value="0" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Row 2: X-Bar Chart | X-Bar Limits + Within/Between Sliders -->
+  <section class="chart-row">
+    <div class="card compact-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">X-Bar Chart</h2>
+          <span class="card-subtitle">Subgroup Means (n = 5, A&#8322; = 0.577) &mdash; Hover points for details</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="xbarStatusPill"><span class="pill-dot"></span>In Control</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="xbarCanvas" data-dl-title="X-Bar Control Chart" title="Download X-Bar Chart as PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap spc-canvas" id="xbarWrap">
+        <canvas id="xbarCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="card compact-card">
+      <div class="card-header">
+        <h2 class="card-title">X-Bar Limits &amp; Subgroup Spread</h2>
+      </div>
+      <div class="limits-grid">
+        <div class="limit-box lcl">
+          <div class="lbl">LCL</div>
+          <div class="val" id="xbarLCL">8.66</div>
+        </div>
+        <div class="limit-box cl">
+          <div class="lbl">Mean (X&#773;&#773;)</div>
+          <div class="val" id="xbarCL">10.00</div>
+        </div>
+        <div class="limit-box ucl">
+          <div class="lbl">UCL</div>
+          <div class="val" id="xbarUCL">11.34</div>
+        </div>
+      </div>
+      <div class="slider-list">
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-label" for="sliderWithin" data-reset="1">Within Subgroup Variation</label>
+            <span class="slider-val" id="readoutWithin">1.00&times;</span>
+          </div>
+          <input type="range" id="sliderWithin" min="0.3" max="2.5" step="0.05" value="1" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-top">
+            <label class="slider-label" for="sliderBetween" data-reset="1">Between Subgroup Variation</label>
+            <span class="slider-val" id="readoutBetween">1.00&times;</span>
+          </div>
+          <input type="range" id="sliderBetween" min="0.0" max="4.0" step="0.05" value="1" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Row 3: Range Chart | Range Limits + Active Rule Violations -->
+  <section class="chart-row">
+    <div class="card compact-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Range (R) Chart</h2>
+          <span class="card-subtitle">Subgroup Ranges (D&#8323; = 0, D&#8324; = 2.114) &mdash; Hover points for details</span>
+        </div>
+        <div class="card-header-right">
+          <span class="pill pill-good" id="rangeStatusPill"><span class="pill-dot"></span>In Control</span>
+          <button type="button" class="btn btn-icon" data-dl-chart="rangeCanvas" data-dl-title="Range (R) Control Chart" title="Download Range Chart as PNG">PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap spc-canvas" id="rangeWrap">
+        <canvas id="rangeCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="card compact-card">
+      <div class="card-header">
+        <h2 class="card-title">Range Limits &amp; Active Alerts</h2>
+      </div>
+      <div class="limits-grid">
+        <div class="limit-box lcl">
+          <div class="lbl">LCL</div>
+          <div class="val" id="rangeLCL">0.00</div>
+        </div>
+        <div class="limit-box cl">
+          <div class="lbl">Mean (R&#773;)</div>
+          <div class="val" id="rangeCL">2.33</div>
+        </div>
+        <div class="limit-box ucl">
+          <div class="lbl">UCL</div>
+          <div class="val" id="rangeUCL">4.93</div>
+        </div>
+      </div>
+      <div class="violations-box" id="violationsBox">
+        <strong style="color:#3d593d;">No Western Electric rule violations detected.</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Row 4: Subgroup Data Table + Break the Rules! -->
+  <section class="bottom-row">
+    <!-- 20x5 Data Table -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Subgroup Data Table (20 &times; 5)</h2>
+          <span class="card-subtitle">Click any cell in rows 1&ndash;5 to manually override a measurement</span>
+        </div>
+        <span class="card-subtitle">Highlighted Avg/Range cells = Rule violation</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="subgroupTable">
+          <thead>
+            <tr id="tableHeaderRow">
+              <th class="row-hdr">Subgroup</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Break the Rules! -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Break the Rules!</h2>
+          <span class="card-subtitle">Inject classic Western Electric special-cause patterns directly into the subgroup data</span>
+        </div>
+        <button class="btn btn-sm" id="btnClearRules" type="button">Clear All Rules</button>
+      </div>
+      <div class="rules-layout">
+        <table class="rules-table">
+          <thead>
+            <tr>
+              <th>Chart</th>
+              <th>Outlier<span class="rule-sub">Rule 1: 1 pt &gt; 3&sigma;</span></th>
+              <th>2 of 3<span class="rule-sub">Rule 5: &gt; 2&sigma; same side</span></th>
+              <th>Change in Level<span class="rule-sub">Rule 2: 8+ same side</span></th>
+              <th>Trend<span class="rule-sub">Rule 3: 6 in a row</span></th>
+              <th>4 of 5<span class="rule-sub">Rule 6: &gt; 1&sigma; same side</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="rule-row-lbl">X-Bar</td>
+              <td><input type="checkbox" class="rule-check" id="rule_xbar_outlier" data-chart="xbar" data-rule="outlier" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_xbar_2of3" data-chart="xbar" data-rule="2of3" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_xbar_shift" data-chart="xbar" data-rule="shift" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_xbar_trend" data-chart="xbar" data-rule="trend" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_xbar_4of5" data-chart="xbar" data-rule="4of5" /></td>
+            </tr>
+            <tr>
+              <td class="rule-row-lbl">Range (R)</td>
+              <td><input type="checkbox" class="rule-check" id="rule_r_outlier" data-chart="r" data-rule="outlier" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_r_2of3" data-chart="r" data-rule="2of3" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_r_shift" data-chart="r" data-rule="shift" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_r_trend" data-chart="r" data-rule="trend" /></td>
+              <td><input type="checkbox" class="rule-check" id="rule_r_4of5" data-chart="r" data-rule="4of5" /></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="rules-guide">
+          <strong>How Rule Injection Works:</strong><br />
+          &bull; <strong>X-Bar rules</strong> shift subgroup means without changing within-subgroup ranges (so <em>Cpk</em> stays steady while <em>Ppk</em> drops).<br />
+          &bull; <strong>Range rules</strong> alter within-subgroup spread without moving subgroup means (changing <em>Cpk</em> and control limits).<br />
+          &bull; All 5 Western Electric rules are also detected <strong>automatically</strong> on any slider move or manual table edit.
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="chart-tooltip" id="chartTooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ===== CONSTANTS (n = 5, k = 20, N = 100) =====
+  const K = 20;
+  const N_SUB = 5;
+  const N_TOT = K * N_SUB;
+  const D2 = 2.32593;
+  const A2 = 0.5768;
+  const D3 = 0.0;
+  const D4 = 2.1145;
+
+  const DEFAULT_LSL = 6.0;
+  const DEFAULT_USL = 14.0;
+  const DEFAULT_TARGET = 10.0;
+  const BASE_SIGMA0 = (DEFAULT_USL - DEFAULT_LSL) / (6 * 1.33); // 1.00250626566
+
+  const COLORS = {
+    primary: "#8b5e2a",
+    bg: "#faf7f2",
+    surface: "#f5f0e8",
+    text: "#2c2416",
+    accent: "#5c7a5c",
+    secondary: "#d4c5a9",
+    muted: "#ede6d8",
+    label: "#7a6a52",
+    alert: "#c8673a",
+    chart: "#d4924a",
+    terracotta: "#D84426",
+    border: "#c8b89a"
+  };
+
+  // ===== STATE =====
+  const state = {
+    // Base decomposed random data: means[20], within[20][5]
+    baseMeans: [],
+    baseWithin: [],
+    // Specs
+    lsl: DEFAULT_LSL,
+    usl: DEFAULT_USL,
+    target: DEFAULT_TARGET,
+    tolMode: "bilateral", // 'bilateral' | 'upper' | 'lower'
+    hardLimitMode: "none", // 'none' | 'lower' | 'upper' | 'screened'
+    hardLimitVal: DEFAULT_LSL,
+    // Sliders
+    meanShift: 0,
+    varShift: 1,
+    skewShift: 0,
+    kurtShift: 0,
+    withinShift: 1,
+    betweenShift: 1,
+    // Rule injections
+    rules: {
+      xbar: { outlier: false, "2of3": false, shift: false, trend: false, "4of5": false },
+      r:    { outlier: false, "2of3": false, shift: false, trend: false, "4of5": false }
+    },
+    // Manual cell overrides: map of "i,j" -> number
+    overrides: new Map()
+  };
+
+  // Hit-testing geometry caches for tooltips
+  const chartPoints = {
+    xbar: [],
+    range: [],
+    norm: [],
+    hist: []
+  };
+
+  // ===== MATH HELPERS =====
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function erf(x) {
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * ax);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return sign * y;
+  }
+
+  function normCDF(z) {
+    return 0.5 * (1 + erf(z / Math.SQRT2));
+  }
+
+  function normPDF(x, mean, sd) {
+    if (sd <= 0) return 0;
+    const z = (x - mean) / sd;
+    return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+  }
+
+  // Beasley-Springer-Moro / Acklam rational approximation for inverse normal CDF
+  function normInv(p) {
+    const pp = Math.min(Math.max(p, 1e-12), 1 - 1e-12);
+    const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02,
+                1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+    const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02,
+                6.680131188771972e+01, -1.328068155288572e+01];
+    const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00,
+               -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+    const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+    const pLow = 0.02425, pHigh = 1 - pLow;
+    let q, r;
+    if (pp < pLow) {
+      q = Math.sqrt(-2 * Math.log(pp));
+      return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+             ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    } else if (pp <= pHigh) {
+      q = pp - 0.5;
+      r = q * q;
+      return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q /
+             (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+    } else {
+      q = Math.sqrt(-2 * Math.log(1 - pp));
+      return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) /
+              ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    }
+  }
+
+  function mean(arr) {
+    let s = 0;
+    for (let i = 0; i < arr.length; i++) s += arr[i];
+    return s / arr.length;
+  }
+
+  function stdSample(arr, m) {
+    const mu = m !== undefined ? m : mean(arr);
+    let ss = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const d = arr[i] - mu;
+      ss += d * d;
+    }
+    return Math.sqrt(ss / Math.max(1, arr.length - 1));
+  }
+
+  function rangeOf(arr) {
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] < mn) mn = arr[i];
+      if (arr[i] > mx) mx = arr[i];
+    }
+    return mx - mn;
+  }
+
+  // Anderson-Darling test (D'Agostino & Stephens 1986)
+  function andersonDarling(values) {
+    const n = values.length;
+    const sorted = values.slice().sort((a, b) => a - b);
+    const mu = mean(sorted);
+    const sd = stdSample(sorted, mu);
+    if (sd < 1e-12) return { ad: 99.9, p: 0.0001, sorted };
+
+    let sum = 0;
+    for (let i = 0; i < n; i++) {
+      const z1 = (sorted[i] - mu) / sd;
+      const z2 = (sorted[n - 1 - i] - mu) / sd;
+      const f1 = Math.min(Math.max(normCDF(z1), 1e-12), 1 - 1e-12);
+      const f2 = Math.min(Math.max(normCDF(z2), 1e-12), 1 - 1e-12);
+      sum += (2 * (i + 1) - 1) * (Math.log(f1) + Math.log(1 - f2));
+    }
+    const A2 = -n - sum / n;
+    const A2star = A2 * (1 + 0.75 / n + 2.25 / (n * n));
+
+    let p;
+    if (A2star >= 0.6) {
+      p = Math.exp(1.2937 - 5.709 * A2star + 0.0186 * A2star * A2star);
+    } else if (A2star >= 0.34) {
+      p = Math.exp(0.9177 - 4.279 * A2star - 1.38 * A2star * A2star);
+    } else if (A2star >= 0.2) {
+      p = 1 - Math.exp(-8.318 + 42.796 * A2star - 59.938 * A2star * A2star);
+    } else {
+      p = 1 - Math.exp(-13.436 + 101.14 * A2star - 223.73 * A2star * A2star);
+    }
+    p = Math.min(Math.max(p, 0.0001), 0.9999);
+    return { ad: A2, adStar: A2star, p, sorted };
+  }
+
+  // ===== WESTERN ELECTRIC RULE DETECTION =====
+  function detectRules(values, cl, ucl, lcl) {
+    const n = values.length;
+    const sigUp = (ucl - cl) / 3;
+    const sigDn = (cl - lcl) / 3;
+    const violations = Array.from({ length: n }, () => []);
+
+    const add = (idx, ruleId, desc) => {
+      if (!violations[idx].some(v => v.id === ruleId)) {
+        violations[idx].push({ id: ruleId, desc });
+      }
+    };
+
+    // Rule 1: 1 point beyond 3 sigma (UCL or LCL)
+    for (let i = 0; i < n; i++) {
+      if (values[i] > ucl + 1e-9 || (lcl > 0 ? values[i] < lcl - 1e-9 : values[i] < lcl - 1e-9)) {
+        add(i, 1, "Rule 1: Outlier (> 3σ from centerline)");
+      }
+    }
+
+    // Rule 2: 8 consecutive points on same side of centerline
+    let runSide = 0, runLen = 0;
+    for (let i = 0; i < n; i++) {
+      const side = values[i] > cl ? 1 : (values[i] < cl ? -1 : 0);
+      if (side !== 0 && side === runSide) {
+        runLen++;
+      } else {
+        runSide = side;
+        runLen = side === 0 ? 0 : 1;
+      }
+      if (runLen >= 8) {
+        for (let k = i - runLen + 1; k <= i; k++) {
+          add(k, 2, "Rule 2: Shift (8+ consecutive on same side)");
+        }
+      }
+    }
+
+    // Rule 3: 6 consecutive points steadily increasing or decreasing
+    let incLen = 1, decLen = 1;
+    for (let i = 1; i < n; i++) {
+      if (values[i] > values[i - 1] + 1e-9) { incLen++; decLen = 1; }
+      else if (values[i] < values[i - 1] - 1e-9) { decLen++; incLen = 1; }
+      else { incLen = 1; decLen = 1; }
+      if (incLen >= 6) {
+        for (let k = i - incLen + 1; k <= i; k++) add(k, 3, "Rule 3: Trend (6+ consecutive increasing)");
+      }
+      if (decLen >= 6) {
+        for (let k = i - decLen + 1; k <= i; k++) add(k, 3, "Rule 3: Trend (6+ consecutive decreasing)");
+      }
+    }
+
+    // Rule 5: 2 of 3 consecutive points > 2 sigma on same side
+    for (let i = 2; i < n; i++) {
+      const win = [i - 2, i - 1, i];
+      const hi = win.filter(idx => sigUp > 1e-9 && values[idx] > cl + 2 * sigUp);
+      if (hi.length >= 2) hi.forEach(idx => add(idx, 5, "Rule 5: 2 of 3 points > +2σ"));
+      const lo = win.filter(idx => sigDn > 1e-9 && values[idx] < cl - 2 * sigDn);
+      if (lo.length >= 2) lo.forEach(idx => add(idx, 5, "Rule 5: 2 of 3 points < -2σ"));
+    }
+
+    // Rule 6: 4 of 5 consecutive points > 1 sigma on same side
+    for (let i = 4; i < n; i++) {
+      const win = [i - 4, i - 3, i - 2, i - 1, i];
+      const hi = win.filter(idx => sigUp > 1e-9 && values[idx] > cl + sigUp);
+      if (hi.length >= 4) hi.forEach(idx => add(idx, 6, "Rule 6: 4 of 5 points > +1σ"));
+      const lo = win.filter(idx => sigDn > 1e-9 && values[idx] < cl - sigDn);
+      if (lo.length >= 4) lo.forEach(idx => add(idx, 6, "Rule 6: 4 of 5 points < -1σ"));
+    }
+
+    return violations;
+  }
+
+  // ===== BASE DATA GENERATION =====
+  // Generates a random 20x5 normal sample. If exactCentered = true, standardizes
+  // so that initial mean = target, sigma_within = sigma_overall = BASE_SIGMA0 (Cp = Pp = 1.33),
+  // with clean normality (p > 0.25) and zero rule violations.
+  function generateBaseData(exactCentered) {
+    for (let attempt = 0; attempt < 250; attempt++) {
+      const raw = [];
+      for (let i = 0; i < K; i++) {
+        const sub = [];
+        for (let j = 0; j < N_SUB; j++) sub.push(randn() * BASE_SIGMA0);
+        raw.push(sub);
+      }
+
+      const means = raw.map(s => mean(s));
+      const grandM = mean(means);
+      const centeredMeans = means.map(m => m - grandM);
+      const within = raw.map((s, i) => s.map(v => v - means[i]));
+
+      if (!exactCentered) {
+        // Natural sampling variability around N(0, BASE_SIGMA0)
+        state.baseMeans = centeredMeans.map(m => m + grandM); // keep natural grand mean offset too
+        state.baseWithin = within;
+        return;
+      }
+
+      // Scale within so Rbar / d2 === BASE_SIGMA0
+      const rBar = mean(within.map(s => rangeOf(s)));
+      if (rBar < 1e-6) continue;
+      const wFactor = (BASE_SIGMA0 * D2) / rBar;
+      const scaledWithin = within.map(s => s.map(v => v * wFactor));
+
+      let ssWithin = 0;
+      for (let i = 0; i < K; i++) {
+        for (let j = 0; j < N_SUB; j++) ssWithin += scaledWithin[i][j] ** 2;
+      }
+      const targetSSTotal = (N_TOT - 1) * BASE_SIGMA0 * BASE_SIGMA0;
+      const targetSSBetween = targetSSTotal - ssWithin;
+      if (targetSSBetween <= 2 * BASE_SIGMA0 * BASE_SIGMA0) continue;
+
+      let ssBetweenRaw = 0;
+      for (let i = 0; i < K; i++) ssBetweenRaw += N_SUB * centeredMeans[i] ** 2;
+      if (ssBetweenRaw < 1e-6) continue;
+
+      const bFactor = Math.sqrt(targetSSBetween / ssBetweenRaw);
+      const scaledMeans = centeredMeans.map(m => m * bFactor);
+
+      // Verify normality & in-control for a pristine 1.33 starting state
+      const flat = [];
+      const xbars = [];
+      const ranges = [];
+      for (let i = 0; i < K; i++) {
+        const sub = scaledWithin[i].map(v => v + scaledMeans[i] + DEFAULT_TARGET);
+        xbars.push(mean(sub));
+        ranges.push(rangeOf(sub));
+        for (let j = 0; j < N_SUB; j++) flat.push(sub[j]);
+      }
+
+      const ad = andersonDarling(flat);
+      if (ad.p < 0.28) continue;
+
+      const xbarCL = mean(xbars);
+      const rCL = mean(ranges);
+      const xv = detectRules(xbars, xbarCL, xbarCL + A2 * rCL, xbarCL - A2 * rCL);
+      const rv = detectRules(ranges, rCL, D4 * rCL, D3 * rCL);
+      const hasViol = xv.some(a => a.length > 0) || rv.some(a => a.length > 0);
+      if (hasViol) continue;
+
+      state.baseMeans = scaledMeans;
+      state.baseWithin = scaledWithin;
+      return;
+    }
+  }
+
+  // ===== SIMULATION PIPELINE =====
+  function computeSimulation() {
+    // 1. Combine base means & within-subgroup deviations with Within/Between & Variation sliders
+    let data = [];
+    for (let i = 0; i < K; i++) {
+      const sub = [];
+      for (let j = 0; j < N_SUB; j++) {
+        const val = (state.betweenShift * state.baseMeans[i] + state.withinShift * state.baseWithin[i][j]) * state.varShift;
+        sub.push(val);
+      }
+      data.push(sub);
+    }
+
+    // 2. Apply Skewness & Kurtosis (Jones-Pewsey sinh-arcsinh transformation)
+    if (Math.abs(state.skewShift) > 1e-4 || Math.abs(state.kurtShift) > 1e-4) {
+      const flat = data.flat();
+      const mu0 = mean(flat);
+      const sd0 = stdSample(flat, mu0);
+      if (sd0 > 1e-9) {
+        const eps = state.skewShift;
+        const delta = Math.exp(0.42 * state.kurtShift);
+        const transformed = [];
+        for (let i = 0; i < K; i++) {
+          const row = [];
+          for (let j = 0; j < N_SUB; j++) {
+            const z = (data[i][j] - mu0) / sd0;
+            row.push(Math.sinh(delta * Math.asinh(z) + eps));
+          }
+          transformed.push(row);
+        }
+        const tFlat = transformed.flat();
+        const tMu = mean(tFlat);
+        const tSd = stdSample(tFlat, tMu);
+        if (tSd > 1e-9) {
+          for (let i = 0; i < K; i++) {
+            for (let j = 0; j < N_SUB; j++) {
+              data[i][j] = mu0 + ((transformed[i][j] - tMu) / tSd) * sd0;
+            }
+          }
+        }
+      }
+    }
+
+    // 3. Apply Mean Shift + Base Center (Target)
+    const centerShift = DEFAULT_TARGET + state.meanShift * BASE_SIGMA0;
+    for (let i = 0; i < K; i++) {
+      for (let j = 0; j < N_SUB; j++) {
+        data[i][j] += centerShift;
+      }
+    }
+
+    // 4. Apply "Break the Rules!" Injections
+    const xbarsPre = data.map(s => mean(s));
+    const rangesPre = data.map(s => rangeOf(s));
+    const xCL0 = mean(xbarsPre);
+    const rCL0 = Math.max(mean(rangesPre), 0.15);
+    const sigX = Math.max((A2 * rCL0) / 3, 0.08);
+    const sigR = Math.max(((D4 - 1) * rCL0) / 3, 0.08);
+
+    // Helper: shift subgroup i mean to targetMean (preserves within-subgroup Range!)
+    const setSubgroupMean = (idx, targetM) => {
+      const cur = mean(data[idx]);
+      const diff = targetM - cur;
+      for (let j = 0; j < N_SUB; j++) data[idx][j] += diff;
+    };
+
+    // Helper: scale subgroup i range to targetRange (preserves subgroup Mean!)
+    const setSubgroupRange = (idx, targetR) => {
+      const curM = mean(data[idx]);
+      const curR = rangeOf(data[idx]);
+      if (curR < 1e-6) {
+        const pattern = [-0.5, -0.2, 0, 0.2, 0.5];
+        for (let j = 0; j < N_SUB; j++) data[idx][j] = curM + pattern[j] * targetR;
+      } else {
+        const f = targetR / curR;
+        for (let j = 0; j < N_SUB; j++) data[idx][j] = curM + (data[idx][j] - curM) * f;
+      }
+    };
+
+    // X-Bar rule injections (non-overlapping slots so any combination works together)
+    if (state.rules.xbar["4of5"]) {
+      // 4 of 5 > 1 sigma below centerline (Subgroups 1, 2, 4, 5 -> indices 0, 1, 3, 4)
+      [0, 1, 3, 4].forEach((idx, k) => {
+        setSubgroupMean(idx, xCL0 - (1.55 + (k % 2) * 0.22) * sigX);
+      });
+    }
+    if (state.rules.xbar.shift) {
+      // 8 consecutive points above centerline (Subgroups 6..13 -> indices 5..12)
+      for (let i = 5; i <= 12; i++) {
+        const cur = mean(data[i]);
+        const minTarget = xCL0 + 1.05 * sigX;
+        if (cur < minTarget) setSubgroupMean(i, minTarget + (i % 3) * 0.16 * sigX);
+      }
+    }
+    if (state.rules.xbar["2of3"]) {
+      // 2 of 3 > 2 sigma above centerline (Subgroups 7, 9 -> indices 6, 8)
+      [6, 8].forEach((idx, k) => setSubgroupMean(idx, xCL0 + (2.65 + k * 0.15) * sigX));
+    }
+    if (state.rules.xbar.trend) {
+      // 6 consecutive strictly increasing (Subgroups 14..19 -> indices 13..18)
+      const baseT = xCL0 - 0.85 * sigX;
+      for (let step = 0; step < 6; step++) {
+        setSubgroupMean(13 + step, baseT + step * 0.52 * sigX);
+      }
+    }
+    if (state.rules.xbar.outlier) {
+      // 1 point > 3 sigma (Subgroup 20 -> index 19)
+      setSubgroupMean(19, xCL0 + 4.3 * sigX);
+    }
+
+    // Range rule injections (non-overlapping slots)
+    if (state.rules.r["4of5"]) {
+      // 4 of 5 > +1 sigma above Rbar (Subgroups 1, 2, 4, 5 -> indices 0, 1, 3, 4)
+      [0, 1, 3, 4].forEach((idx, k) => {
+        setSubgroupRange(idx, rCL0 + (1.55 + (k % 2) * 0.22) * sigR);
+      });
+    }
+    if (state.rules.r.shift) {
+      // 8 consecutive above Rbar (Subgroups 6..13 -> indices 5..12)
+      for (let i = 5; i <= 12; i++) {
+        setSubgroupRange(i, rCL0 * (1.45 + (i % 3) * 0.08));
+      }
+    }
+    if (state.rules.r["2of3"]) {
+      // 2 of 3 > +2 sigma above Rbar (Subgroups 7, 9 -> indices 6, 8)
+      [6, 8].forEach((idx, k) => setSubgroupRange(idx, rCL0 + (2.6 + k * 0.15) * sigR));
+    }
+    if (state.rules.r.trend) {
+      // 6 consecutive strictly increasing (Subgroups 14..19 -> indices 13..18)
+      for (let step = 0; step < 6; step++) {
+        setSubgroupRange(13 + step, rCL0 * (0.45 + step * 0.28));
+      }
+    }
+    if (state.rules.r.outlier) {
+      // 1 point > UCL_R (Subgroup 20 -> index 19)
+      setSubgroupRange(19, D4 * rCL0 * 1.42);
+    }
+
+    // 5. Apply Hard Limit (Physical Boundary / Screening)
+    if (state.hardLimitMode === "lower") {
+      const floor = state.hardLimitVal;
+      for (let i = 0; i < K; i++) {
+        for (let j = 0; j < N_SUB; j++) {
+          if (data[i][j] < floor) {
+            // Physical boundary reflection (creates realistic right skew near floor)
+            data[i][j] = floor + Math.abs(floor - data[i][j]) * 0.55;
+          }
+        }
+      }
+    } else if (state.hardLimitMode === "upper") {
+      const ceil = state.hardLimitVal;
+      for (let i = 0; i < K; i++) {
+        for (let j = 0; j < N_SUB; j++) {
+          if (data[i][j] > ceil) {
+            data[i][j] = ceil - Math.abs(data[i][j] - ceil) * 0.55;
+          }
+        }
+      }
+    } else if (state.hardLimitMode === "screened") {
+      const lo = state.tolMode !== "upper" ? state.lsl : -Infinity;
+      const hi = state.tolMode !== "lower" ? state.usl : Infinity;
+      for (let i = 0; i < K; i++) {
+        for (let j = 0; j < N_SUB; j++) {
+          if (data[i][j] < lo) data[i][j] = lo;
+          if (data[i][j] > hi) data[i][j] = hi;
+        }
+      }
+    }
+
+    // 6. Apply Manual Overrides
+    state.overrides.forEach((val, key) => {
+      const [i, j] = key.split(",").map(Number);
+      if (i >= 0 && i < K && j >= 0 && j < N_SUB && Number.isFinite(val)) {
+        data[i][j] = val;
+      }
+    });
+
+    // 7. Compute Final Statistics
+    const xbars = data.map(s => mean(s));
+    const ranges = data.map(s => rangeOf(s));
+    const flat = data.flat();
+
+    const grandMean = mean(flat);
+    const stdOverall = stdSample(flat, grandMean);
+    const rBar = mean(ranges);
+    const stdWithin = rBar / D2;
+
+    // Control Limits
+    const xbarCL = grandMean;
+    const xbarUCL = xbarCL + A2 * rBar;
+    const xbarLCL = xbarCL - A2 * rBar;
+
+    const rangeCL = rBar;
+    const rangeUCL = D4 * rBar;
+    const rangeLCL = D3 * rBar;
+
+    // Rule Violations
+    const xbarViol = detectRules(xbars, xbarCL, xbarUCL, xbarLCL);
+    const rangeViol = detectRules(ranges, rangeCL, rangeUCL, rangeLCL);
+
+    // Capability Metrics
+    const hasLSL = state.tolMode === "bilateral" || state.tolMode === "lower";
+    const hasUSL = state.tolMode === "bilateral" || state.tolMode === "upper";
+    const specValid = !(hasLSL && hasUSL && state.usl <= state.lsl);
+
+    let cp = null, cpkL = null, cpkU = null, cpk = null;
+    let pp = null, ppkL = null, ppkU = null, ppk = null;
+
+    if (specValid) {
+      if (hasLSL && hasUSL) {
+        cp = stdWithin > 1e-9 ? (state.usl - state.lsl) / (6 * stdWithin) : null;
+        pp = stdOverall > 1e-9 ? (state.usl - state.lsl) / (6 * stdOverall) : null;
+      }
+      if (hasLSL) {
+        cpkL = stdWithin > 1e-9 ? (grandMean - state.lsl) / (3 * stdWithin) : null;
+        ppkL = stdOverall > 1e-9 ? (grandMean - state.lsl) / (3 * stdOverall) : null;
+      }
+      if (hasUSL) {
+        cpkU = stdWithin > 1e-9 ? (state.usl - grandMean) / (3 * stdWithin) : null;
+        ppkU = stdOverall > 1e-9 ? (state.usl - grandMean) / (3 * stdOverall) : null;
+      }
+      if (hasLSL && hasUSL) {
+        cpk = (cpkL !== null && cpkU !== null) ? Math.min(cpkL, cpkU) : null;
+        ppk = (ppkL !== null && ppkU !== null) ? Math.min(ppkL, ppkU) : null;
+      } else if (hasLSL) {
+        cpk = cpkL;
+        ppk = ppkL;
+      } else if (hasUSL) {
+        cpk = cpkU;
+        ppk = ppkU;
+      }
+    }
+
+    // % Out of Spec (Observed)
+    const obsBelowLSL = hasLSL ? (flat.filter(v => v < state.lsl).length / N_TOT) * 100 : null;
+    const obsAboveUSL = hasUSL ? (flat.filter(v => v > state.usl).length / N_TOT) * 100 : null;
+
+    // Normality (Anderson-Darling)
+    const adResult = andersonDarling(flat);
+
+    return {
+      data, flat, xbars, ranges,
+      grandMean, stdOverall, stdWithin, rBar,
+      xbarCL, xbarUCL, xbarLCL,
+      rangeCL, rangeUCL, rangeLCL,
+      xbarViol, rangeViol,
+      hasLSL, hasUSL,
+      cp, cpk, cpkL, cpkU, pp, ppk,
+      obsBelowLSL, obsAboveUSL,
+      adResult
+    };
+  }
+
+  // ===== CANVAS SETUP HELPER =====
+  function setupCanvas(canvas, minH) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(200, Math.floor(rect.width));
+    const h = Math.max(minH || 110, Math.floor(rect.height));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  // ===== RENDER HISTOGRAM =====
+  function drawHistogram(res) {
+    const canvas = document.getElementById("histCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    const pad = { top: 24, right: 18, bottom: 32, left: 40 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    const minData = Math.min(...res.flat);
+    const maxData = Math.max(...res.flat);
+    let xMin = Math.min(minData, res.grandMean - 3.6 * Math.max(res.stdOverall, 0.3));
+    let xMax = Math.max(maxData, res.grandMean + 3.6 * Math.max(res.stdOverall, 0.3));
+    if (res.hasLSL) xMin = Math.min(xMin, state.lsl - 0.8 * Math.max(res.stdOverall, 0.5));
+    if (res.hasUSL) xMax = Math.max(xMax, state.usl + 0.8 * Math.max(res.stdOverall, 0.5));
+    if (xMax - xMin < 1e-4) { xMin -= 1; xMax += 1; }
+
+    const numBins = 14;
+    const binW = (xMax - xMin) / numBins;
+    const counts = new Array(numBins).fill(0);
+    for (const v of res.flat) {
+      let b = Math.floor((v - xMin) / binW);
+      if (b < 0) b = 0;
+      if (b >= numBins) b = numBins - 1;
+      counts[b]++;
+    }
+
+    // Peak density scaled to counts: density * N_TOT * binW
+    const peakOverall = normPDF(res.grandMean, res.grandMean, res.stdOverall) * N_TOT * binW;
+    const peakWithin = normPDF(res.grandMean, res.grandMean, res.stdWithin) * N_TOT * binW;
+    const yMax = Math.max(Math.max(...counts), peakOverall, peakWithin, 5) * 1.16;
+
+    const toX = x => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+    const toY = y => pad.top + ph - (y / yMax) * ph;
+
+    // Out-of-spec shaded zones
+    ctx.fillStyle = "rgba(216, 68, 38, 0.07)";
+    if (res.hasLSL) {
+      const lx = Math.max(pad.left, Math.min(pad.left + pw, toX(state.lsl)));
+      if (lx > pad.left) ctx.fillRect(pad.left, pad.top, lx - pad.left, ph);
+    }
+    if (res.hasUSL) {
+      const ux = Math.max(pad.left, Math.min(pad.left + pw, toX(state.usl)));
+      if (ux < pad.left + pw) ctx.fillRect(ux, pad.top, pad.left + pw - ux, ph);
+    }
+
+    // Horizontal gridlines
+    ctx.strokeStyle = COLORS.muted;
+    ctx.lineWidth = 1;
+    ctx.font = "600 10px Montserrat, Arial, sans-serif";
+    ctx.fillStyle = COLORS.label;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const yVal = (yMax / yTicks) * i;
+      const py = toY(yVal);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, py);
+      ctx.lineTo(pad.left + pw, py);
+      ctx.stroke();
+      ctx.fillText(Math.round(yVal).toString(), pad.left - 6, py);
+    }
+
+    // Bars
+    chartPoints.hist = [];
+    for (let i = 0; i < numBins; i++) {
+      const x0 = xMin + i * binW;
+      const x1 = x0 + binW;
+      const bx = toX(x0) + 1;
+      const bw = Math.max(2, toX(x1) - toX(x0) - 2);
+      const by = toY(counts[i]);
+      const bh = pad.top + ph - by;
+      const mid = (x0 + x1) / 2;
+      const isOOS = (res.hasLSL && mid < state.lsl) || (res.hasUSL && mid > state.usl);
+
+      ctx.fillStyle = isOOS ? "rgba(216, 68, 38, 0.72)" : "rgba(212, 146, 74, 0.78)";
+      ctx.strokeStyle = isOOS ? COLORS.terracotta : COLORS.primary;
+      ctx.lineWidth = 1;
+      if (counts[i] > 0) {
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeRect(bx, by, bw, bh);
+      }
+      chartPoints.hist.push({ bx, by, bw, bh, x0, x1, count: counts[i] });
+    }
+
+    // Fitted Within Curve (dashed sage green)
+    if (res.stdWithin > 1e-6) {
+      ctx.save();
+      ctx.strokeStyle = COLORS.accent;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      for (let s = 0; s <= 120; s++) {
+        const xv = xMin + (s / 120) * (xMax - xMin);
+        const yv = normPDF(xv, res.grandMean, res.stdWithin) * N_TOT * binW;
+        const px = toX(xv), py = toY(yv);
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Fitted Overall Curve (solid espresso)
+    if (res.stdOverall > 1e-6) {
+      ctx.strokeStyle = COLORS.text;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let s = 0; s <= 120; s++) {
+        const xv = xMin + (s / 120) * (xMax - xMin);
+        const yv = normPDF(xv, res.grandMean, res.stdOverall) * N_TOT * binW;
+        const px = toX(xv), py = toY(yv);
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Vertical Spec & Target Lines
+    const drawVLine = (val, color, label, dashed) => {
+      const px = toX(val);
+      if (px < pad.left - 2 || px > pad.left + pw + 2) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      if (dashed) ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, pad.top + ph);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = color;
+      ctx.font = "700 10px Lato, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(label, px, pad.top - 4);
+    };
+
+    if (res.hasLSL) drawVLine(state.lsl, COLORS.terracotta, "LSL", false);
+    if (res.hasUSL) drawVLine(state.usl, COLORS.terracotta, "USL", false);
+    drawVLine(state.target, COLORS.accent, "Target", true);
+
+    // X-Axis & Ticks
+    ctx.strokeStyle = COLORS.border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, pad.top + ph);
+    ctx.lineTo(pad.left + pw, pad.top + ph);
+    ctx.stroke();
+
+    ctx.fillStyle = COLORS.label;
+    ctx.font = "600 10px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    const xTicks = 6;
+    for (let i = 0; i <= xTicks; i++) {
+      const xv = xMin + (i / xTicks) * (xMax - xMin);
+      const px = toX(xv);
+      ctx.fillText(xv.toFixed(1), px, pad.top + ph + 7);
+    }
+  }
+
+  // ===== RENDER NORMALITY PLOT =====
+  function drawNormalityPlot(res) {
+    const canvas = document.getElementById("normCanvas");
+    const { ctx, w, h } = setupCanvas(canvas);
+    const pad = { top: 18, right: 16, bottom: 32, left: 42 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    const sorted = res.adResult.sorted;
+    const n = sorted.length;
+    const mu = res.grandMean;
+    const sd = Math.max(res.stdOverall, 1e-6);
+
+    const zMin = -2.65, zMax = 2.65;
+    const xMin = Math.min(sorted[0], mu + zMin * sd) - 0.25 * sd;
+    const xMax = Math.max(sorted[n - 1], mu + zMax * sd) + 0.25 * sd;
+
+    const toX = x => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+    const toY = z => pad.top + ph - ((z - zMin) / (zMax - zMin)) * ph;
+
+    // Probability gridlines (1, 5, 10, 50, 90, 95, 99 %)
+    const pctTicks = [1, 5, 10, 50, 90, 95, 99];
+    ctx.font = "600 10px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (const pct of pctTicks) {
+      const z = normInv(pct / 100);
+      const py = toY(z);
+      ctx.strokeStyle = pct === 50 ? COLORS.secondary : COLORS.muted;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, py);
+      ctx.lineTo(pad.left + pw, py);
+      ctx.stroke();
+      ctx.fillStyle = COLORS.label;
+      ctx.fillText(pct + "%", pad.left - 6, py);
+    }
+
+    // 95% Confidence Bands (approx SE of quantile = sd * sqrt(1/n + z^2/(2n)))
+    const pVal = res.adResult.p;
+    const lineColor = pVal < 0.05 ? COLORS.terracotta : (pVal < 0.10 ? COLORS.alert : COLORS.accent);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.left, pad.top, pw, ph);
+    ctx.clip();
+
+    // Draw upper and lower 95% CI curves
+    ctx.strokeStyle = lineColor;
+    ctx.globalAlpha = 0.5;
+    ctx.lineWidth = 1.3;
+    ctx.setLineDash([4, 3]);
+    for (const sign of [-1, 1]) {
+      ctx.beginPath();
+      for (let s = 0; s <= 60; s++) {
+        const z = zMin + (s / 60) * (zMax - zMin);
+        const se = sd * Math.sqrt((1 + (z * z) / 2) / n);
+        const xVal = mu + z * sd + sign * 1.96 * se;
+        const px = toX(xVal), py = toY(z);
+        if (s === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    // Straight Normal reference line
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(toX(mu + zMin * sd), toY(zMin));
+    ctx.lineTo(toX(mu + zMax * sd), toY(zMax));
+    ctx.stroke();
+
+    // Plotted points (Blom's plotting position: (i + 1 - 0.375) / (n + 0.25))
+    chartPoints.norm = [];
+    for (let i = 0; i < n; i++) {
+      const pPos = (i + 1 - 0.375) / (n + 0.25);
+      const z = normInv(pPos);
+      const px = toX(sorted[i]);
+      const py = toY(z);
+      const se = sd * Math.sqrt((1 + (z * z) / 2) / n);
+      const expected = mu + z * sd;
+      const outsideCI = Math.abs(sorted[i] - expected) > 1.96 * se;
+
+      ctx.beginPath();
+      ctx.arc(px, py, outsideCI ? 3.5 : 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = outsideCI ? COLORS.terracotta : COLORS.primary;
+      ctx.fill();
+      chartPoints.norm.push({ x: px, y: py, val: sorted[i], pct: pPos * 100, outsideCI });
+    }
+    ctx.restore();
+
+    // Frame axes
+    ctx.strokeStyle = COLORS.border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.left, pad.top, pw, ph);
+
+    // X ticks
+    ctx.fillStyle = COLORS.label;
+    ctx.font = "600 10px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i <= 5; i++) {
+      const xv = xMin + (i / 5) * (xMax - xMin);
+      ctx.fillText(xv.toFixed(1), toX(xv), pad.top + ph + 7);
+    }
+  }
+
+  // ===== RENDER CONTROL CHART (X-Bar or R) =====
+  function drawControlChart(canvasId, key, values, cl, ucl, lcl, violations, isRange) {
+    const canvas = document.getElementById(canvasId);
+    const { ctx, w, h } = setupCanvas(canvas, 110);
+    const pad = { top: 14, right: 50, bottom: 22, left: 44 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+
+    const minV = Math.min(...values, lcl);
+    const maxV = Math.max(...values, ucl);
+    const span = Math.max(maxV - minV, 0.5);
+    let yMin = isRange ? Math.max(0, minV - span * 0.08) : minV - span * 0.16;
+    let yMax = maxV + span * 0.18;
+
+    const toX = idx => pad.left + ((idx + 0.5) / K) * pw;
+    const toY = y => pad.top + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+    // Subtle 1σ and 2σ zone lines
+    const sigUp = (ucl - cl) / 3;
+    const sigDn = (cl - lcl) / 3;
+    ctx.save();
+    ctx.strokeStyle = COLORS.muted;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    [cl + sigUp, cl + 2 * sigUp, cl - sigDn, cl - 2 * sigDn].forEach(zv => {
+      if (zv > yMin && zv < yMax && (!isRange || zv > 0)) {
+        const py = toY(zv);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + pw, py);
+        ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    // UCL, CL, LCL horizontal lines
+    const drawHLine = (val, color, label, dashed) => {
+      const py = toY(val);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = dashed ? 1.5 : 1.7;
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, py);
+      ctx.lineTo(pad.left + pw, py);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = color;
+      ctx.font = "700 9.5px Lato, Arial, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, pad.left + pw + 5, py);
+    };
+
+    drawHLine(ucl, COLORS.terracotta, "UCL", true);
+    drawHLine(cl, COLORS.accent, isRange ? "R̄" : "X̄̄", false);
+    drawHLine(lcl, COLORS.terracotta, "LCL", true);
+
+    // Y-axis ticks (compact 3 ticks for half-height readability)
+    ctx.fillStyle = COLORS.label;
+    ctx.font = "600 9.5px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i <= 2; i++) {
+      const yv = yMin + (i / 2) * (yMax - yMin);
+      ctx.fillText(yv.toFixed(2), pad.left - 6, toY(yv));
+    }
+
+    // Connecting line
+    ctx.strokeStyle = COLORS.primary;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < K; i++) {
+      const px = toX(i), py = toY(values[i]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Data points + Violation markers
+    chartPoints[key] = [];
+    for (let i = 0; i < K; i++) {
+      const px = toX(i);
+      const py = toY(values[i]);
+      const vList = violations[i];
+      const isBad = vList.length > 0;
+
+      if (isBad) {
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(216, 68, 38, 0.2)";
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(px, py, isBad ? 4.4 : 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = isBad ? COLORS.terracotta : COLORS.primary;
+      ctx.fill();
+      ctx.strokeStyle = COLORS.bg;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      if (isBad) {
+        const badge = vList.map(v => v.id).join(",");
+        ctx.fillStyle = COLORS.terracotta;
+        ctx.font = "900 9.5px Lato, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(badge, px, Math.max(pad.top + 9, py - 6));
+      }
+
+      chartPoints[key].push({ x: px, y: py, subgroup: i + 1, value: values[i], violations: vList });
+    }
+
+    // Axes frame & Subgroup labels (1..20)
+    ctx.strokeStyle = COLORS.border;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.left, pad.top, pw, ph);
+
+    ctx.fillStyle = COLORS.label;
+    ctx.font = "600 9.5px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let i = 0; i < K; i++) {
+      ctx.fillText(String(i + 1), toX(i), pad.top + ph + 5);
+    }
+  }
+
+  // ===== BUILD & UPDATE DATA TABLE =====
+  function buildTableSkeleton() {
+    const hdrRow = document.getElementById("tableHeaderRow");
+    for (let i = 1; i <= K; i++) {
+      const th = document.createElement("th");
+      th.textContent = i;
+      hdrRow.appendChild(th);
+    }
+
+    const tbody = document.getElementById("tableBody");
+    for (let j = 0; j < N_SUB; j++) {
+      const tr = document.createElement("tr");
+      const lbl = document.createElement("td");
+      lbl.className = "row-hdr";
+      lbl.textContent = `Obs ${j + 1}`;
+      tr.appendChild(lbl);
+
+      for (let i = 0; i < K; i++) {
+        const td = document.createElement("td");
+        td.className = "cell-edit";
+        td.id = `cell_${i}_${j}`;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.inputMode = "decimal";
+        inp.dataset.i = i;
+        inp.dataset.j = j;
+        inp.addEventListener("change", onCellManualEdit);
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") inp.blur();
+        });
+        td.appendChild(inp);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+
+    // Avg row
+    const trAvg = document.createElement("tr");
+    trAvg.className = "summary-row";
+    const lblAvg = document.createElement("td");
+    lblAvg.className = "row-hdr";
+    lblAvg.textContent = "Avg (X̄)";
+    trAvg.appendChild(lblAvg);
+    for (let i = 0; i < K; i++) {
+      const td = document.createElement("td");
+      td.id = `avg_${i}`;
+      trAvg.appendChild(td);
+    }
+    tbody.appendChild(trAvg);
+
+    // Range row
+    const trRng = document.createElement("tr");
+    trRng.className = "summary-row";
+    const lblRng = document.createElement("td");
+    lblRng.className = "row-hdr";
+    lblRng.textContent = "Range (R)";
+    trRng.appendChild(lblRng);
+    for (let i = 0; i < K; i++) {
+      const td = document.createElement("td");
+      td.id = `rng_${i}`;
+      trRng.appendChild(td);
+    }
+    tbody.appendChild(trRng);
+  }
+
+  function onCellManualEdit(e) {
+    const inp = e.target;
+    const i = Number(inp.dataset.i);
+    const j = Number(inp.dataset.j);
+    const key = `${i},${j}`;
+    const raw = inp.value.trim();
+    if (raw === "") {
+      state.overrides.delete(key);
+    } else {
+      const num = parseFloat(raw);
+      if (Number.isFinite(num)) {
+        state.overrides.set(key, num);
+      }
+    }
+    renderAll();
+  }
+
+  function updateTable(res) {
+    for (let i = 0; i < K; i++) {
+      for (let j = 0; j < N_SUB; j++) {
+        const td = document.getElementById(`cell_${i}_${j}`);
+        const inp = td.firstChild;
+        const key = `${i},${j}`;
+        if (document.activeElement !== inp) {
+          inp.value = res.data[i][j].toFixed(2);
+        }
+        td.classList.toggle("cell-override", state.overrides.has(key));
+      }
+      const avgTd = document.getElementById(`avg_${i}`);
+      avgTd.textContent = res.xbars[i].toFixed(2);
+      avgTd.classList.toggle("ooc-cell", res.xbarViol[i].length > 0);
+
+      const rngTd = document.getElementById(`rng_${i}`);
+      rngTd.textContent = res.ranges[i].toFixed(2);
+      rngTd.classList.toggle("ooc-cell", res.rangeViol[i].length > 0);
+    }
+
+    document.getElementById("overrideCount").textContent = state.overrides.size;
+    document.getElementById("btnClearOverrides").disabled = state.overrides.size === 0;
+  }
+
+  // ===== UPDATE STATS & STATUS PILLS =====
+  function fmtCap(val) {
+    return val === null || !Number.isFinite(val) ? "N/A" : val.toFixed(2);
+  }
+
+  function capClass(val) {
+    if (val === null || !Number.isFinite(val)) return "";
+    if (val >= 1.33 - 0.005) return "good";
+    if (val >= 1.0) return "warn";
+    return "bad";
+  }
+
+  function setPill(id, type, text) {
+    const el = document.getElementById(id);
+    el.className = `pill pill-${type}`;
+    el.innerHTML = `<span class="pill-dot"></span>${text}`;
+  }
+
+  function updateKPIs(res) {
+    // Capability stats
+    document.getElementById("valMean").textContent = res.grandMean.toFixed(2);
+    document.getElementById("valStdOverall").textContent = res.stdOverall.toFixed(2);
+    document.getElementById("valStdWithin").textContent = res.stdWithin.toFixed(2);
+
+    document.getElementById("valPctLSL").textContent = res.obsBelowLSL === null ? "—" : res.obsBelowLSL.toFixed(1) + "%";
+    document.getElementById("valPctUSL").textContent = res.obsAboveUSL === null ? "—" : res.obsAboveUSL.toFixed(1) + "%";
+    document.getElementById("valPctLSL").className = "stat-val " + (res.obsBelowLSL > 0 ? "bad" : "");
+    document.getElementById("valPctUSL").className = "stat-val " + (res.obsAboveUSL > 0 ? "bad" : "");
+
+    const setCapEl = (id, val) => {
+      const el = document.getElementById(id);
+      el.textContent = fmtCap(val);
+      el.className = "stat-val " + capClass(val);
+    };
+    setCapEl("valCp", res.cp);
+    setCapEl("valCpk", res.cpk);
+    setCapEl("valPp", res.pp);
+    setCapEl("valPpk", res.ppk);
+    setCapEl("valCpkL", res.cpkL);
+    setCapEl("valCpkU", res.cpkU);
+
+    // Capability status pill
+    if (res.ppk === null) {
+      setPill("capStatusPill", "warn", "Check Specs");
+    } else if (res.ppk >= 1.325 && res.cpk >= 1.325) {
+      setPill("capStatusPill", "good", "Capable (≥ 1.33)");
+    } else if (res.ppk >= 1.0) {
+      setPill("capStatusPill", "warn", "Marginal (1.0–1.33)");
+    } else {
+      setPill("capStatusPill", "bad", "Not Capable (< 1.0)");
+    }
+
+    // Normality AD & Light-Up State
+    const ad = res.adResult;
+    document.getElementById("adStatVal").textContent = ad.ad.toFixed(3);
+    document.getElementById("adPVal").textContent = ad.p < 0.005 ? "< 0.005" : ad.p.toFixed(3);
+
+    const normCard = document.getElementById("normalityCard");
+    normCard.classList.remove("state-normal", "state-borderline", "state-nonnormal");
+    if (ad.p < 0.05) {
+      normCard.classList.add("state-nonnormal");
+      setPill("normStatusPill", "bad", "Non-Normal (p < 0.05)");
+    } else if (ad.p < 0.10) {
+      normCard.classList.add("state-borderline");
+      setPill("normStatusPill", "warn", "Borderline (p < 0.10)");
+    } else {
+      normCard.classList.add("state-normal");
+      setPill("normStatusPill", "good", "Normal");
+    }
+
+    // Control Limits
+    document.getElementById("xbarLCL").textContent = res.xbarLCL.toFixed(2);
+    document.getElementById("xbarCL").textContent = res.xbarCL.toFixed(2);
+    document.getElementById("xbarUCL").textContent = res.xbarUCL.toFixed(2);
+
+    document.getElementById("rangeLCL").textContent = res.rangeLCL.toFixed(2);
+    document.getElementById("rangeCL").textContent = res.rangeCL.toFixed(2);
+    document.getElementById("rangeUCL").textContent = res.rangeUCL.toFixed(2);
+
+    const xOOC = res.xbarViol.filter(v => v.length > 0).length;
+    const rOOC = res.rangeViol.filter(v => v.length > 0).length;
+    setPill("xbarStatusPill", xOOC > 0 ? "bad" : "good", xOOC > 0 ? `Out of Control (${xOOC} pt${xOOC > 1 ? "s" : ""})` : "In Control");
+    setPill("rangeStatusPill", rOOC > 0 ? "bad" : "good", rOOC > 0 ? `Out of Control (${rOOC} pt${rOOC > 1 ? "s" : ""})` : "In Control");
+
+    // Violations summary list
+    const vbox = document.getElementById("violationsBox");
+    const items = [];
+    const summarize = (chartName, violArr) => {
+      const byRule = new Map();
+      violArr.forEach((list, idx) => {
+        list.forEach(v => {
+          if (!byRule.has(v.desc)) byRule.set(v.desc, []);
+          byRule.get(v.desc).push(idx + 1);
+        });
+      });
+      byRule.forEach((sgs, desc) => {
+        items.push(`<li><strong>${chartName}</strong> &mdash; ${desc} (Subgroup${sgs.length > 1 ? "s" : ""} ${sgs.join(", ")})</li>`);
+      });
+    };
+    summarize("X-Bar", res.xbarViol);
+    summarize("Range", res.rangeViol);
+
+    if (items.length === 0) {
+      vbox.innerHTML = `<strong style="color:#3d593d;">No Western Electric rule violations detected.</strong><br><span style="color:#7a6a52;">Process is statistically stable.</span>`;
+    } else {
+      vbox.innerHTML = `<strong style="color:#D84426;">Special-Cause Signals Detected:</strong><ul>${items.join("")}</ul>`;
+    }
+
+    // Spec input enable/disable for unilateral modes
+    const rowLSL = document.getElementById("rowLSL");
+    const rowUSL = document.getElementById("rowUSL");
+    document.getElementById("inputLSL").disabled = !res.hasLSL;
+    document.getElementById("inputUSL").disabled = !res.hasUSL;
+    rowLSL.classList.toggle("disabled", !res.hasLSL);
+    rowUSL.classList.toggle("disabled", !res.hasUSL);
+  }
+
+  // ===== MASTER RENDER =====
+  let lastResult = null;
+  function renderAll() {
+    lastResult = computeSimulation();
+    updateKPIs(lastResult);
+    updateTable(lastResult);
+    drawHistogram(lastResult);
+    drawNormalityPlot(lastResult);
+    drawControlChart("xbarCanvas", "xbar", lastResult.xbars, lastResult.xbarCL, lastResult.xbarUCL, lastResult.xbarLCL, lastResult.xbarViol, false);
+    drawControlChart("rangeCanvas", "range", lastResult.ranges, lastResult.rangeCL, lastResult.rangeUCL, lastResult.rangeLCL, lastResult.rangeViol, true);
+  }
+
+  // ===== INTERACTIVE TOOLTIPS =====
+  const tooltip = document.getElementById("chartTooltip");
+  function showTooltip(e, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.display = "block";
+    const pad = 14;
+    let left = e.clientX + pad;
+    let top = e.clientY + pad;
+    const rect = tooltip.getBoundingClientRect();
+    if (left + rect.width > window.innerWidth - 8) left = e.clientX - rect.width - pad;
+    if (top + rect.height > window.innerHeight - 8) top = e.clientY - rect.height - pad;
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
+  }
+  function hideTooltip() {
+    tooltip.style.display = "none";
+  }
+
+  function bindPointTooltip(canvasId, key, titlePrefix) {
+    const canvas = document.getElementById(canvasId);
+    canvas.addEventListener("mousemove", e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let best = null, bestD = 16;
+      for (const pt of chartPoints[key]) {
+        const d = Math.hypot(pt.x - mx, pt.y - my);
+        if (d < bestD) { bestD = d; best = pt; }
+      }
+      if (!best) { hideTooltip(); return; }
+      let html = `<div class="tt-title">${titlePrefix} &mdash; Subgroup ${best.subgroup}</div>`;
+      html += `Value: <strong>${best.value.toFixed(3)}</strong>`;
+      if (best.violations.length > 0) {
+        html += `<div class="tt-alert">${best.violations.map(v => v.desc).join("<br>")}</div>`;
+      } else {
+        html += `<div style="color:#a9cfa9;margin-top:2px;">In Control</div>`;
+      }
+      showTooltip(e, html);
+    });
+    canvas.addEventListener("mouseleave", hideTooltip);
+  }
+
+  function bindHistTooltip() {
+    const canvas = document.getElementById("histCanvas");
+    canvas.addEventListener("mousemove", e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const hit = chartPoints.hist.find(b => mx >= b.bx && mx <= b.bx + b.bw && my >= b.by && my <= b.by + b.bh);
+      if (!hit) { hideTooltip(); return; }
+      showTooltip(e, `<div class="tt-title">Histogram Bin</div>Range: <strong>${hit.x0.toFixed(2)} &ndash; ${hit.x1.toFixed(2)}</strong><br>Count: <strong>${hit.count}</strong> (${hit.count}%)`);
+    });
+    canvas.addEventListener("mouseleave", hideTooltip);
+  }
+
+  function bindNormTooltip() {
+    const canvas = document.getElementById("normCanvas");
+    canvas.addEventListener("mousemove", e => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let best = null, bestD = 12;
+      for (const pt of chartPoints.norm) {
+        const d = Math.hypot(pt.x - mx, pt.y - my);
+        if (d < bestD) { bestD = d; best = pt; }
+      }
+      if (!best) { hideTooltip(); return; }
+      showTooltip(e, `<div class="tt-title">Normality Point</div>Value: <strong>${best.val.toFixed(3)}</strong><br>Percentile: <strong>${best.pct.toFixed(1)}%</strong>${best.outsideCI ? '<div class="tt-alert">Outside 95% Normal CI</div>' : ""}`);
+    });
+    canvas.addEventListener("mouseleave", hideTooltip);
+  }
+
+  // ===== PRESET TEACHING SCENARIOS =====
+  const SCENARIOS = {
+    centered: {
+      title: "Centered & Capable (1.33)",
+      note: "Statistically stable, normal distribution centered on Target with Cp = Cpk = Pp = Ppk = 1.33.",
+      cfg: { meanShift: 0, varShift: 1, skewShift: 0, kurtShift: 0, withinShift: 1, betweenShift: 1, tolMode: "bilateral", hardLimitMode: "none", xbar: {}, r: {} }
+    },
+    capable_unstable: {
+      title: "Capable but Unstable",
+      note: "Cp stays near 1.33 because within-subgroup spread is tight, yet special-cause shift & outlier drive X-Bar out of control and pull Ppk down.",
+      cfg: { meanShift: 0, varShift: 1, skewShift: 0, kurtShift: 0, withinShift: 1, betweenShift: 1, tolMode: "bilateral", hardLimitMode: "none", xbar: { shift: true, outlier: true }, r: {} }
+    },
+    off_center: {
+      title: "Stable but Off-Center",
+      note: "Process is in control with good potential (Cp = 1.33), but mean is shifted +1.8σ toward USL — watch Cpk & Ppk collapse while Cp stays green.",
+      cfg: { meanShift: 1.8, varShift: 1, skewShift: 0, kurtShift: 0, withinShift: 1, betweenShift: 1, tolMode: "bilateral", hardLimitMode: "none", xbar: {}, r: {} }
+    },
+    between_drift: {
+      title: "Between-Subgroup Drift",
+      note: "Between-subgroup variation (2.8×) creates instability across batches while within-subgroup spread stays unchanged — classic Cp vs. Pp divergence.",
+      cfg: { meanShift: 0, varShift: 1, skewShift: 0, kurtShift: 0, withinShift: 1, betweenShift: 2.8, tolMode: "bilateral", hardLimitMode: "none", xbar: {}, r: {} }
+    },
+    hard_boundary: {
+      title: "Hard Boundary Skew",
+      note: "Mean pushed toward a physical lower floor (e.g., flatness or runout near zero). Watch the Normality Plot light up Terra Cotta as skewness builds.",
+      cfg: { meanShift: -1.65, varShift: 1.15, skewShift: 0.45, kurtShift: 0, withinShift: 1, betweenShift: 1, tolMode: "upper", hardLimitMode: "lower", hardLimitVal: 6.0, xbar: {}, r: {} }
+    },
+    sorted_screened: {
+      title: "100% Inspection Sorting",
+      note: "Wide variation (1.75×) screened at LSL/USL creates sharp cliff edges on the histogram and fails normality — sorting hides defects without fixing the process.",
+      cfg: { meanShift: 0, varShift: 1.75, skewShift: 0, kurtShift: 0, withinShift: 1, betweenShift: 1, tolMode: "bilateral", hardLimitMode: "screened", xbar: {}, r: {} }
+    },
+    within_spread: {
+      title: "Excessive Common-Cause Spread",
+      note: "Within-subgroup variation increased to 1.8×: both Cp and Pp drop below 0.80 even though X-Bar and R charts remain In Control (systemic improvement needed).",
+      cfg: { meanShift: 0, varShift: 1, skewShift: 0, kurtShift: 0, withinShift: 1.8, betweenShift: 1, tolMode: "bilateral", hardLimitMode: "none", xbar: {}, r: {} }
+    }
+  };
+
+  function clearActiveScenario() {
+    document.querySelectorAll(".scenario-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("scenarioNote").innerHTML = "<strong>Custom Configuration:</strong> Adjust sliders, specs, rules, or table cells to explore cause and effect.";
+  }
+
+  function applyScenario(id) {
+    const sc = SCENARIOS[id];
+    if (!sc) return;
+    const c = sc.cfg;
+
+    state.lsl = DEFAULT_LSL;
+    state.usl = DEFAULT_USL;
+    state.target = DEFAULT_TARGET;
+    document.getElementById("inputLSL").value = DEFAULT_LSL.toFixed(2);
+    document.getElementById("inputUSL").value = DEFAULT_USL.toFixed(2);
+    document.getElementById("inputTarget").value = DEFAULT_TARGET.toFixed(2);
+
+    state.tolMode = c.tolMode || "bilateral";
+    document.querySelectorAll(".tol-btn").forEach(b => b.classList.toggle("active", b.dataset.tol === state.tolMode));
+
+    const hlSelect = document.getElementById("hardLimitMode");
+    const hlInput = document.getElementById("hardLimitVal");
+    state.hardLimitMode = c.hardLimitMode || "none";
+    hlSelect.value = state.hardLimitMode;
+    const showHL = state.hardLimitMode === "lower" || state.hardLimitMode === "upper";
+    hlInput.style.display = showHL ? "inline-block" : "none";
+    if (showHL) {
+      state.hardLimitVal = c.hardLimitVal !== undefined ? c.hardLimitVal : DEFAULT_LSL;
+      hlInput.value = state.hardLimitVal.toFixed(2);
+    }
+
+    state.meanShift = c.meanShift; document.getElementById("sliderMean").value = c.meanShift;
+    state.varShift = c.varShift; document.getElementById("sliderVar").value = c.varShift;
+    state.skewShift = c.skewShift; document.getElementById("sliderSkew").value = c.skewShift;
+    state.kurtShift = c.kurtShift; document.getElementById("sliderKurt").value = c.kurtShift;
+    state.withinShift = c.withinShift; document.getElementById("sliderWithin").value = c.withinShift;
+    state.betweenShift = c.betweenShift; document.getElementById("sliderBetween").value = c.betweenShift;
+    syncSliderReadouts();
+
+    document.querySelectorAll(".rule-check").forEach(chk => {
+      const active = Boolean(c[chk.dataset.chart] && c[chk.dataset.chart][chk.dataset.rule]);
+      chk.checked = active;
+      state.rules[chk.dataset.chart][chk.dataset.rule] = active;
+    });
+
+    state.overrides.clear();
+    if (id === "centered") generateBaseData(true);
+
+    document.querySelectorAll(".scenario-btn").forEach(b => b.classList.toggle("active", b.dataset.scenario === id));
+    document.getElementById("scenarioNote").innerHTML = `<strong>${sc.title}:</strong> ${sc.note}`;
+    renderAll();
+  }
+
+  // ===== EXPORT DATA TO CSV =====
+  function exportCSV() {
+    if (!lastResult) return;
+    const r = lastResult;
+    const lines = [];
+    lines.push("Subgroup,Obs_1,Obs_2,Obs_3,Obs_4,Obs_5,Xbar,Range");
+    for (let i = 0; i < K; i++) {
+      const row = [
+        i + 1,
+        ...r.data[i].map(v => v.toFixed(4)),
+        r.xbars[i].toFixed(4),
+        r.ranges[i].toFixed(4)
+      ];
+      lines.push(row.join(","));
+    }
+    lines.push("");
+    lines.push("Metric,Value");
+    lines.push(`LSL,${r.hasLSL ? state.lsl.toFixed(4) : "N/A"}`);
+    lines.push(`USL,${r.hasUSL ? state.usl.toFixed(4) : "N/A"}`);
+    lines.push(`Target,${state.target.toFixed(4)}`);
+    lines.push(`Mean,${r.grandMean.toFixed(4)}`);
+    lines.push(`StdDev_Overall,${r.stdOverall.toFixed(4)}`);
+    lines.push(`StdDev_Within,${r.stdWithin.toFixed(4)}`);
+    lines.push(`Cp,${fmtCap(r.cp)}`);
+    lines.push(`Cpk,${fmtCap(r.cpk)}`);
+    lines.push(`Pp,${fmtCap(r.pp)}`);
+    lines.push(`Ppk,${fmtCap(r.ppk)}`);
+    lines.push(`AD_Statistic,${r.adResult.ad.toFixed(4)}`);
+    lines.push(`AD_pValue,${r.adResult.p.toFixed(4)}`);
+
+    const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tqbd-process-capability-data.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ===== DOWNLOAD SINGLE CHART AS PNG =====
+  function downloadChartPNG(canvasId, title) {
+    const src = document.getElementById(canvasId);
+    if (!src) return;
+    const pad = 28;
+    const hdrH = 44;
+    const out = document.createElement("canvas");
+    out.width = src.width + pad * 2;
+    out.height = src.height + pad * 2 + hdrH;
+    const ctx = out.getContext("2d");
+
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, out.width, out.height);
+
+    ctx.fillStyle = COLORS.primary;
+    ctx.font = "900 28px Lato, Arial, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText(title, pad, pad + 18);
+
+    ctx.fillStyle = COLORS.label;
+    ctx.font = "600 18px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText("The Quality Breakdown", out.width - pad, pad + 18);
+
+    ctx.drawImage(src, pad, pad + hdrH);
+
+    const a = document.createElement("a");
+    a.download = `tqbd-${canvasId.replace("Canvas", "")}.png`;
+    a.href = out.toDataURL("image/png");
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // ===== DOWNLOAD COMPOSITE SLIDE PNG (1600x900) =====
+  function downloadSlidePNG() {
+    if (!lastResult) return;
+    const r = lastResult;
+    const W = 1600, H = 900;
+    const out = document.createElement("canvas");
+    out.width = W;
+    out.height = H;
+    const ctx = out.getContext("2d");
+
+    // Background
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Header band
+    ctx.fillStyle = COLORS.surface;
+    ctx.fillRect(0, 0, W, 94);
+    ctx.fillStyle = COLORS.primary;
+    ctx.fillRect(0, 0, 10, 94);
+    ctx.strokeStyle = COLORS.border;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 94); ctx.lineTo(W, 94); ctx.stroke();
+
+    ctx.fillStyle = COLORS.primary;
+    ctx.font = "900 32px Lato, Arial, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Process Capability & Stability Summary", 32, 36);
+
+    ctx.fillStyle = COLORS.text;
+    ctx.font = "600 16px Montserrat, Arial, sans-serif";
+    const kpiLine = `Mean: ${r.grandMean.toFixed(2)}   |   Cp: ${fmtCap(r.cp)}   |   Cpk: ${fmtCap(r.cpk)}   |   Pp: ${fmtCap(r.pp)}   |   Ppk: ${fmtCap(r.ppk)}   |   AD p-value: ${r.adResult.p < 0.005 ? "< 0.005" : r.adResult.p.toFixed(3)}`;
+    ctx.fillText(kpiLine, 32, 70);
+
+    // Draw TQBD brand header text top-right
+    ctx.fillStyle = COLORS.primary;
+    ctx.font = "900 22px Lato, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText("THE QUALITY BREAKDOWN", W - 28, 36);
+    ctx.fillStyle = COLORS.label;
+    ctx.font = "600 13px Montserrat, Arial, sans-serif";
+    ctx.fillText("Interactive SPC & Capability Simulator", W - 28, 64);
+    ctx.textAlign = "left";
+
+    // Helper to draw a framed chart panel
+    const drawPanel = (canvasId, title, x, y, w, h) => {
+      ctx.fillStyle = COLORS.surface;
+      ctx.strokeStyle = COLORS.border;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+
+      ctx.fillStyle = COLORS.text;
+      ctx.font = "900 18px Lato, Arial, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(title, x + 14, y + 10);
+
+      const src = document.getElementById(canvasId);
+      if (src) {
+        ctx.fillStyle = COLORS.bg;
+        ctx.fillRect(x + 12, y + 36, w - 24, h - 48);
+        ctx.drawImage(src, x + 12, y + 36, w - 24, h - 48);
+      }
+    };
+
+    // 4-chart layout: Top row Histogram + Normality, Bottom rows X-Bar + Range
+    drawPanel("histCanvas", "Histogram with Fitted Curve", 24, 114, 764, 370);
+    drawPanel("normCanvas", `Normality Plot (AD = ${r.adResult.ad.toFixed(3)}, p = ${r.adResult.p < 0.005 ? "< 0.005" : r.adResult.p.toFixed(3)})`, 812, 114, 764, 370);
+    drawPanel("xbarCanvas", `X-Bar Chart (LCL ${r.xbarLCL.toFixed(2)} | CL ${r.xbarCL.toFixed(2)} | UCL ${r.xbarUCL.toFixed(2)})`, 24, 502, 1552, 182);
+    drawPanel("rangeCanvas", `Range (R) Chart (LCL ${r.rangeLCL.toFixed(2)} | CL ${r.rangeCL.toFixed(2)} | UCL ${r.rangeUCL.toFixed(2)})`, 24, 698, 1552, 182);
+
+    const a = document.createElement("a");
+    a.download = "tqbd-capability-summary.png";
+    a.href = out.toDataURL("image/png");
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  // ===== UI EVENT WIRING =====
+  function syncSliderReadouts() {
+    document.getElementById("readoutMean").textContent = (state.meanShift >= 0 ? "+" : "") + state.meanShift.toFixed(2) + "σ";
+    document.getElementById("readoutVar").textContent = state.varShift.toFixed(2) + "×";
+    document.getElementById("readoutSkew").textContent = (state.skewShift >= 0 ? "+" : "") + state.skewShift.toFixed(2);
+    document.getElementById("readoutKurt").textContent = (state.kurtShift >= 0 ? "+" : "") + state.kurtShift.toFixed(2);
+    document.getElementById("readoutWithin").textContent = state.withinShift.toFixed(2) + "×";
+    document.getElementById("readoutBetween").textContent = state.betweenShift.toFixed(2) + "×";
+  }
+
+  function wireControls() {
+    const sliderMap = [
+      ["sliderMean", "meanShift"],
+      ["sliderVar", "varShift"],
+      ["sliderSkew", "skewShift"],
+      ["sliderKurt", "kurtShift"],
+      ["sliderWithin", "withinShift"],
+      ["sliderBetween", "betweenShift"]
+    ];
+
+    sliderMap.forEach(([id, prop]) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        state[prop] = parseFloat(el.value);
+        syncSliderReadouts();
+        clearActiveScenario();
+        renderAll();
+      });
+    });
+
+    // Double-click any slider label to reset that slider
+    document.querySelectorAll(".slider-label[data-reset]").forEach(lbl => {
+      lbl.title = "Double-click to reset";
+      lbl.addEventListener("dblclick", () => {
+        const input = document.getElementById(lbl.getAttribute("for"));
+        input.value = lbl.dataset.reset;
+        input.dispatchEvent(new Event("input"));
+      });
+    });
+
+    // Spec inputs
+    const bindSpec = (id, prop) => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        const v = parseFloat(el.value);
+        if (Number.isFinite(v)) {
+          state[prop] = v;
+          renderAll();
+        }
+      });
+    };
+    bindSpec("inputLSL", "lsl");
+    bindSpec("inputUSL", "usl");
+    bindSpec("inputTarget", "target");
+
+    // Tolerance Mode buttons
+    document.querySelectorAll(".tol-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tol-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tolMode = btn.dataset.tol;
+        renderAll();
+      });
+    });
+
+    // Hard Limit controls
+    const hlSelect = document.getElementById("hardLimitMode");
+    const hlInput = document.getElementById("hardLimitVal");
+    hlSelect.addEventListener("change", () => {
+      state.hardLimitMode = hlSelect.value;
+      const showInput = state.hardLimitMode === "lower" || state.hardLimitMode === "upper";
+      hlInput.style.display = showInput ? "inline-block" : "none";
+      if (state.hardLimitMode === "lower") {
+        state.hardLimitVal = state.lsl;
+        hlInput.value = state.lsl.toFixed(2);
+      } else if (state.hardLimitMode === "upper") {
+        state.hardLimitVal = state.usl;
+        hlInput.value = state.usl.toFixed(2);
+      }
+      renderAll();
+    });
+    hlInput.addEventListener("input", () => {
+      const v = parseFloat(hlInput.value);
+      if (Number.isFinite(v)) {
+        state.hardLimitVal = v;
+        renderAll();
+      }
+    });
+
+    // Break the Rules checkboxes
+    document.querySelectorAll(".rule-check").forEach(chk => {
+      chk.addEventListener("change", () => {
+        state.rules[chk.dataset.chart][chk.dataset.rule] = chk.checked;
+        clearActiveScenario();
+        renderAll();
+      });
+    });
+
+    document.getElementById("btnClearRules").addEventListener("click", () => {
+      document.querySelectorAll(".rule-check").forEach(chk => {
+        chk.checked = false;
+        state.rules[chk.dataset.chart][chk.dataset.rule] = false;
+      });
+      clearActiveScenario();
+      renderAll();
+    });
+
+    // Teaching Scenario buttons
+    document.querySelectorAll(".scenario-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyScenario(btn.dataset.scenario));
+    });
+
+    // Export CSV & Download PNG buttons
+    document.getElementById("btnExportCSV").addEventListener("click", exportCSV);
+    document.getElementById("btnDownloadSlide").addEventListener("click", downloadSlidePNG);
+    document.querySelectorAll("[data-dl-chart]").forEach(btn => {
+      btn.addEventListener("click", () => downloadChartPNG(btn.dataset.dlChart, btn.dataset.dlTitle));
+    });
+
+    // Header buttons
+    document.getElementById("btnNewSample").addEventListener("click", () => {
+      state.overrides.clear();
+      generateBaseData(false);
+      renderAll();
+    });
+
+    document.getElementById("btnResetCentered").addEventListener("click", () => {
+      applyScenario("centered");
+    });
+
+    document.getElementById("btnClearOverrides").addEventListener("click", () => {
+      state.overrides.clear();
+      renderAll();
+    });
+
+    // Tooltips
+    bindPointTooltip("xbarCanvas", "xbar", "X-Bar Chart");
+    bindPointTooltip("rangeCanvas", "range", "Range Chart");
+    bindHistTooltip();
+    bindNormTooltip();
+
+    // Responsive redraw
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderAll, 80);
+    });
+  }
+
+  // ===== INIT =====
+  buildTableSkeleton();
+  wireControls();
+  syncSliderReadouts();
+  generateBaseData(true);
+  renderAll();
+})();
+</script>
+</body>
+</html>
