@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instructor Guide — Process Capability &amp; Stability Simulator | The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-chart: #d4924a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .guide-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+  }
+
+  /* Header */
+  .guide-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 6px solid var(--tqbd-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .guide-title {
+    margin: 0 0 4px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    line-height: 1.15;
+    color: var(--tqbd-primary);
+  }
+
+  .guide-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-alert);
+    padding-bottom: 1px;
+  }
+
+  .guide-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--tqbd-label);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover { background: var(--tqbd-muted); border-color: var(--tqbd-primary); }
+  .btn-primary { background: var(--tqbd-primary); border-color: var(--tqbd-primary); color: var(--tqbd-bg); }
+  .btn-primary:hover { background: #734c20; border-color: #734c20; }
+  .btn-accent { background: var(--tqbd-accent); border-color: var(--tqbd-accent); color: var(--tqbd-bg); }
+  .btn-accent:hover { background: #4b654b; border-color: #4b654b; }
+
+  /* Delivery Method Tabs */
+  .method-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .method-tab {
+    text-align: left;
+    padding: 14px 18px;
+    background: var(--tqbd-surface);
+    border: 2px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    font-family: "Montserrat", Arial, sans-serif;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .method-tab:hover {
+    border-color: var(--tqbd-primary);
+    background: var(--tqbd-muted);
+  }
+
+  .method-tab.active {
+    border-color: var(--tqbd-primary);
+    background: #fffdf9;
+    box-shadow: 0 4px 14px rgba(139, 94, 42, 0.14);
+  }
+
+  .method-kicker {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--tqbd-accent);
+    margin-bottom: 3px;
+  }
+
+  .method-tab.active .method-kicker { color: var(--tqbd-alert); }
+
+  .method-tab h2 {
+    margin: 0 0 4px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 17px;
+    color: var(--tqbd-text);
+  }
+
+  .method-tab p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--tqbd-label);
+  }
+
+  .method-panel { display: none; }
+  .method-panel.active { display: block; }
+
+  /* Section Cards */
+  .section-card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .section-card h3 {
+    margin: 0 0 10px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--tqbd-primary);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--tqbd-secondary);
+  }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .tip-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-left: 4px solid var(--tqbd-accent);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+
+  .tip-box strong {
+    display: block;
+    color: var(--tqbd-text);
+    margin-bottom: 3px;
+  }
+
+  /* Exercise Cards */
+  .exercise-card {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+
+  .ex-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--tqbd-muted);
+  }
+
+  .ex-num {
+    display: inline-block;
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+
+  .ex-title {
+    margin: 0;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--tqbd-text);
+  }
+
+  .ex-time {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--tqbd-accent);
+    background: rgba(92, 122, 92, 0.14);
+    border: 1px solid rgba(92, 122, 92, 0.35);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .ex-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ex-block {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 12.8px;
+  }
+
+  .ex-block h4 {
+    margin: 0 0 6px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--tqbd-primary);
+  }
+
+  .ex-block ul, .ex-block ol {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .ex-block li { margin-bottom: 4px; }
+
+  .takeaway {
+    margin-top: 10px;
+    padding: 9px 12px;
+    background: rgba(92, 122, 92, 0.12);
+    border-left: 4px solid var(--tqbd-accent);
+    border-radius: 6px;
+    font-size: 12.8px;
+  }
+
+  .takeaway strong { color: #365236; }
+
+  .pill-inline {
+    display: inline-block;
+    background: var(--tqbd-muted);
+    border: 1px solid var(--tqbd-border);
+    color: var(--tqbd-primary);
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  /* Slide Blueprint Table */
+  .slide-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-size: 12.5px;
+  }
+
+  .slide-table th, .slide-table td {
+    border: 1px solid var(--tqbd-secondary);
+    padding: 9px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .slide-table thead th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .slide-num {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    color: var(--tqbd-primary);
+    white-space: nowrap;
+  }
+
+  .callout-warn {
+    background: rgba(200, 103, 58, 0.12);
+    border: 1px solid rgba(200, 103, 58, 0.45);
+    border-left: 4px solid var(--tqbd-alert);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 780px) {
+    .method-tabs, .ex-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 11.5px; }
+    .guide-wrap { max-width: none; padding: 0; }
+    .header-actions, .method-tabs { display: none !important; }
+    .method-panel { display: block !important; page-break-before: auto; }
+    .exercise-card, .section-card { break-inside: avoid; box-shadow: none; }
+    .print-banner { display: block !important; }
+  }
+
+  .print-banner {
+    display: none;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 16px;
+    color: var(--tqbd-primary);
+    margin: 18px 0 8px;
+    border-bottom: 2px solid var(--tqbd-primary);
+    padding-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <header class="guide-header">
+    <div>
+      <span class="badge">The Quality Breakdown &bull; Instructor Guide</span>
+      <h1 class="guide-title">Teaching Process Capability <span>&amp; Stability</span></h1>
+      <p class="guide-sub">Two complete delivery playbooks: Teach Live Out of the Simulator or Build a Classic PNG Slide Deck</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="index.html">Open Simulator</a>
+      <a class="btn btn-accent" href="learner-guide.html">Learner Guide</a>
+      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <!-- Delivery Method Switcher -->
+  <div class="method-tabs" role="tablist" aria-label="Delivery Methods">
+    <button type="button" class="method-tab active" data-panel="panelLive" role="tab" aria-selected="true">
+      <span class="method-kicker">Delivery Method 1</span>
+      <h2>Teach Live Out of the Simulator</h2>
+      <p>7 ready-to-run classroom &amp; virtual workshop exercises with exact slider moves, discussion prompts, and live demos.</p>
+    </button>
+    <button type="button" class="method-tab" data-panel="panelDeck" role="tab" aria-selected="false">
+      <span class="method-kicker">Delivery Method 2</span>
+      <h2>Build an Old-School Slide Deck (PNG Exports)</h2>
+      <p>How to capture crisp 16:9 summary slides and individual PNG charts for PowerPoint, Keynote, or Google Slides.</p>
+    </button>
+  </div>
+
+  <!-- ================= METHOD 1: LIVE TEACHING ================= -->
+  <section class="method-panel active" id="panelLive">
+    <div class="print-banner">Delivery Method 1: Teaching Live Out of the Simulator</div>
+
+    <div class="section-card">
+      <h3>Pre-Class Setup &amp; Facilitation Tips</h3>
+      <p style="margin-top:0;">
+        Every slider, tolerance toggle, Western Electric rule, and manual cell edit updates the same underlying <strong>20 &times; 5 dataset</strong>. When you adjust a control, learners see the resulting changes across all four charts and capability indices at once.
+      </p>
+      <div class="tips-grid">
+        <div class="tip-box">
+          <strong>Keep Two Tabs Open</strong>
+          Keep this Instructor Guide open on your presenter screen (or printed) and display the live Simulator full-screen on the projector or screen-share.
+        </div>
+        <div class="tip-box">
+          <strong>Reset Quickly Between Demos</strong>
+          Double-click any <em>slider label</em> to snap that single slider back to neutral, or click <span class="pill-inline">Reset to Centered (1.33)</span> for a clean slate.
+        </div>
+        <div class="tip-box">
+          <strong>Ask Before You Click</strong>
+          Before dragging a slider or clicking a scenario, always ask the room: <em>"Predict what happens to Cp, Cpk, Pp, Ppk, and the X-Bar chart."</em>
+        </div>
+        <div class="tip-box">
+          <strong>Assign Real Data Homework</strong>
+          Configure any tricky scenario, click <span class="pill-inline">Export CSV</span>, and hand the file to learners to analyze in Excel or their preferred stats tool.
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3>7 Classroom &amp; Workshop Exercises (Live Walkthroughs)</h3>
+
+      <!-- Exercise 1 -->
+      <article class="exercise-card">
+        <div class="ex-header">
+          <h4 class="ex-title"><span class="ex-num">Exercise 1</span>What "Good" Looks Like &amp; Natural Sampling Variability</h4>
+          <span class="ex-time">5&ndash;8 min</span>
+        </div>
+        <div class="ex-grid">
+          <div class="ex-block">
+            <h4>Live Click Path</h4>
+            <ol>
+              <li>Start on <span class="pill-inline">Centered &amp; Capable (1.33)</span>. Point out Mean = 10.00, Cp = Cpk = Pp = Ppk = 1.33, Normality = Green, X-Bar &amp; R = In Control.</li>
+              <li>Click <span class="pill-inline">New Random Sample</span> 4&ndash;5 times in a row without touching any sliders.</li>
+              <li>Ask students to watch how Cp, Ppk, and the Anderson-Darling p-value naturally fluctuate from sample to sample.</li>
+            </ol>
+          </div>
+          <div class="ex-block">
+            <h4>Discussion Questions</h4>
+            <ul>
+              <li><em>"The underlying process didn't change at all—why did Cpk jump from 1.33 to 1.21 and then 1.44?"</em></li>
+              <li><em>"If your customer demands Cpk &ge; 1.33 on a 100-piece capability study, what happens if your true process is barely 1.33?"</em></li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <strong>Key Takeaway:</strong> Capability indices are <em>estimates</em> from a sample, not fixed truth. Even a perfectly centered 1.33 process will occasionally sample below 1.33 due to random sampling error.
+        </div>
+      </article>
+
+      <!-- Exercise 2 -->
+      <article class="exercise-card">
+        <div class="ex-header">
+          <h4 class="ex-title"><span class="ex-num">Exercise 2</span>Stability Before Capability (The Capability Trap)</h4>
+          <span class="ex-time">8&ndash;10 min</span>
+        </div>
+        <div class="ex-grid">
+          <div class="ex-block">
+            <h4>Live Click Path</h4>
+            <ol>
+              <li>Click the <span class="pill-inline">Capable but Unstable</span> scenario.</li>
+              <li>First cover/ignore the X-Bar chart and read only <strong>Cp = 1.33</strong> and the Histogram. Ask: <em>"Would you ship this?"</em></li>
+              <li>Now scroll to the <strong>X-Bar Chart</strong> and <strong>Active Alerts</strong> box showing Western Electric Rule 1, Rule 2, and Rule 6 violations.</li>
+            </ol>
+          </div>
+          <div class="ex-block">
+            <h4>Discussion Questions</h4>
+            <ul>
+              <li><em>"Why is Cp still around 1.33 even though the X-Bar chart is lighting up red?"</em></li>
+              <li><em>"If a process is unpredictable today, what does a capability number tell us about tomorrow's parts?"</em></li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <strong>Key Takeaway:</strong> Never quote capability without checking stability first. An unstable process has no predictable distribution—special causes must be removed before capability numbers mean anything.
+        </div>
+      </article>
+
+      <!-- Exercise 3 -->
+      <article class="exercise-card">
+        <div class="ex-header">
+          <h4 class="ex-title"><span class="ex-num">Exercise 3</span>Centering vs. Spread (Cp vs. Cpk)</h4>
+          <span class="ex-time">8&ndash;10 min</span>
+        </div>
+        <div class="ex-grid">
+          <div class="ex-block">
+            <h4>Live Click Path</h4>
+            <ol>
+              <li>Start on <span class="pill-inline">Centered &amp; Capable (1.33)</span>, then click <span class="pill-inline">Stable but Off-Center</span> (or slowly drag <strong>Mean Shift</strong> from <code>0.00&sigma;</code> to <code>+1.80&sigma;</code>).</li>
+              <li>Point out the Histogram bars turning Terra Cotta past USL, while <strong>Cp remains 1.33</strong> and <strong>Cpk / Ppk drop below 0.75</strong>.</li>
+              <li>Drag <strong>Mean Shift</strong> back to <code>0.00&sigma;</code> to show how cheaply centering restores capability compared to buying new equipment.</li>
+            </ol>
+          </div>
+          <div class="ex-block">
+            <h4>Discussion Questions</h4>
+            <ul>
+              <li><em>"What is Cp telling us about the machine's potential vs. what Cpk tells us about what the customer actually gets?"</em></li>
+              <li><em>"In the real world, which is usually faster and cheaper to fix: mean shift or spread?"</em></li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <strong>Key Takeaway:</strong> Cp measures <em>potential</em> capability (spread only); Cpk penalizes for being off-center. When Cp &gt;&gt; Cpk, recentering the process is your highest-ROI fix.
+        </div>
+      </article>
+
+      <!-- Exercise 4 -->
+      <article class="exercise-card">
+        <div class="ex-header">
+          <h4 class="ex-title"><span class="ex-num">Exercise 4</span>Within vs. Between-Subgroup Variation (Cp vs. Pp)</h4>
+          <span class="ex-time">10&ndash;12 min</span>
+        </div>
+        <div class="ex-grid">
+          <div class="ex-block">
+            <h4>Live Click Path</h4>
+            <ol>
+              <li>Reset to 1.33, then click <span class="pill-inline">Between-Subgroup Drift</span> (or slowly drag <strong>Between Subgroup Variation</strong> up to <code>2.80&times;</code>).</li>
+              <li>Compare the <strong>dashed green Within Fit</strong> curve vs. the <strong>solid black Overall Fit</strong> curve on the Histogram.</li>
+              <li>Watch <strong>Cp</strong> stay near 1.33 while <strong>Pp / Ppk</strong> plummet and the X-Bar chart goes Out of Control while the <strong>R chart stays In Control</strong>.</li>
+            </ol>
+          </div>
+          <div class="ex-block">
+            <h4>Discussion Questions</h4>
+            <ul>
+              <li><em>"Why didn't the Range chart move at all when we tripled Between-Subgroup variation?"</em></li>
+              <li><em>"What real-world sources create between-subgroup drift (e.g., shift changes, raw material lots, tool wear, cavity-to-cavity differences)?"</em></li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <strong>Key Takeaway:</strong> A large gap between Cp (within-subgroup) and Pp (overall) points directly to where the problem lives: short-term variation is tight, so focus problem-solving on what changes <em>between</em> subgroups.
+        </div>
+      </article>
+
+      <!-- Exercise 5 -->
+      <article class="exercise-card">
+        <div class="ex-header">
+          <h4 class="ex-title"><span class="ex-num">Exercise 5</span>Common-Cause vs. Special-Cause Improvement</h4>
+          <span class="ex-time">8&ndash;10 min</span>
+        </div>
+        <div class="ex-grid">
+          <div class="ex-block">
+            <h4>Live Click Path</h4>
+            <ol>
+              <li>Click <span class="pill-inline">Excessive Common-Cause Spread</span> (Within Subgroup = <code>1.80&times;</code>).</li>
+              <li>Show that <strong>both X-Bar and R charts are In Control</strong>—zero Western Electric alerts—yet Cp, Cpk, Pp, and Ppk are all below 0.80 with parts out of spec!</li>
+              <li>Now contrast by resetting and checking <strong>X-Bar Outlier</strong> in <em>Break the Rules!</em></li>
+            </ol>
+          </div>
+          <div class="ex-block">
+            <h4>Discussion Questions</h4>
+            <ul>
+              <li><em>"Can a process be 100% in statistical control and still produce defects?"</em></li>
+              <li><em>"Why would chasing individual bad parts (tampering) fail on the Excessive Common-Cause Spread scenario?"</em></li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <strong>Key Takeaway:</strong> Stability &ne; Capability. A stable but incapable process requires fundamental system redesign (common-cause reduction), not operator blame or point-by-point firefighting.
+        </div>
+      </article>
+
+      <!-- Exercise 6 -->
+      <article class="exercise-card">
+        <div class="ex-header">
+          <h4 class="ex-title"><span class="ex-num">Exercise 6</span>Non-Normality, Physical Boundaries &amp; The 100% Inspection Trap</h4>
+          <span class="ex-time">10&ndash;12 min</span>
+        </div>
+        <div class="ex-grid">
+          <div class="ex-block">
+            <h4>Live Click Path</h4>
+            <ol>
+              <li>Click <span class="pill-inline">Hard Boundary Skew</span> (Lower Physical Floor + Upper-Only unilateral tolerance). Watch the <strong>Normality Plot light up pulsing Terra Cotta</strong> (<code>p &lt; 0.05</code>) and notice Cp/Pp switch to <code>N/A</code>.</li>
+              <li>Next, click <span class="pill-inline">100% Inspection Sorting</span>. Point out the "cliff" cutoffs on the histogram and the S-curve bending outside the 95% CI on the Normality Plot.</li>
+              <li>Optionally drag <strong>Skewness</strong> and <strong>Kurtosis</strong> sliders to show how distribution shape breaks normality even without hard walls.</li>
+            </ol>
+          </div>
+          <div class="ex-block">
+            <h4>Discussion Questions</h4>
+            <ul>
+              <li><em>"What real characteristics have a physical hard limit at zero (flatness, concentricity, call wait time, impurity %)?"</em></li>
+              <li><em>"If a supplier sends you a capability study that looks like '100% Inspection Sorting,' what should you suspect?"</em></li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <strong>Key Takeaway:</strong> Standard Cp/Cpk math assumes a normal distribution. Physical boundaries and 100% sorting destroy normality—always check the Normality Plot and Anderson-Darling p-value before trusting capability numbers.
+        </div>
+      </article>
+
+      <!-- Exercise 7 -->
+      <article class="exercise-card">
+        <div class="ex-header">
+          <h4 class="ex-title"><span class="ex-num">Exercise 7</span>Capstone: "Diagnose the Mystery Process" (Break the Rules + Manual Edits)</h4>
+          <span class="ex-time">10&ndash;15 min</span>
+        </div>
+        <div class="ex-grid">
+          <div class="ex-block">
+            <h4>Live Click Path</h4>
+            <ol>
+              <li>Reset to 1.33. Scroll down to <strong>Break the Rules!</strong> and toggle combinations (e.g., <strong>R Chart Trend</strong> + <strong>X-Bar 2 of 3</strong>).</li>
+              <li>Hover over the red Terra Cotta points to show how the tooltip identifies the exact Western Electric rule triggered.</li>
+              <li><strong>Bonus challenge:</strong> Click a single cell in the <strong>20 &times; 5 Subgroup Data Table</strong> (e.g., Subgroup 10, Obs 3) and type <code>16.50</code> to simulate a typo or measurement error—watch how ONE bad data point skews X-Bar, spikes the Range chart, widens control limits, and triggers non-normality!</li>
+            </ol>
+          </div>
+          <div class="ex-block">
+            <h4>Discussion Questions</h4>
+            <ul>
+              <li><em>"Why should you always inspect the Range chart BEFORE interpreting the X-Bar chart?"</em></li>
+              <li><em>"How did one single data entry error (16.50) distort the control limits for all 20 subgroups?"</em></li>
+            </ul>
+          </div>
+        </div>
+        <div class="takeaway">
+          <strong>Key Takeaway:</strong> Control limits on the X-Bar chart depend on R&#773;. If the Range chart is out of control (or polluted by a measurement error), the X-Bar limits themselves are unreliable.
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= METHOD 2: PNG SLIDE DECK ================= -->
+  <section class="method-panel" id="panelDeck">
+    <div class="print-banner">Delivery Method 2: Building an Old-School Slide Deck with PNG Exports</div>
+
+    <div class="section-card">
+      <h3>How the Two PNG Export Options Work</h3>
+      <p style="margin-top:0;">
+        Teaching in a room with no internet, presenting at a conference (like WCQI), or building a corporate LMS course? You can generate high-resolution, publication-ready visuals straight from the simulator in seconds:
+      </p>
+      <div class="tips-grid">
+        <div class="tip-box">
+          <strong>1. Full 16:9 Summary Slide (<span class="pill-inline">Download Charts PNG</span>)</strong>
+          Located in the top header. Exports a single crisp <strong>1600 &times; 900</strong> slide image containing all 4 charts (Histogram, Normality Plot, X-Bar, Range) plus Mean, Cp, Cpk, Pp, Ppk, and AD p-value. Drop directly onto a blank widescreen slide!
+        </div>
+        <div class="tip-box">
+          <strong>2. Individual Chart Exports (<span class="pill-inline">PNG</span> button on each card)</strong>
+          Each of the 4 chart cards has its own <strong>PNG</strong> button in the top-right corner. Ideal for side-by-side "Before vs. After" comparisons (e.g., Normal vs. Skewed Normality Plots on the same slide).
+        </div>
+        <div class="tip-box">
+          <strong>3. Companion Student Datasets (<span class="pill-inline">Export CSV</span>)</strong>
+          When you capture a slide PNG, click <strong>Export CSV</strong> right after so your slide visuals match the exact dataset you hand out to students for practice!
+        </div>
+      </div>
+
+      <div class="callout-warn">
+        <strong>Pro Tip for Visual Consistency:</strong> Before exporting a series of comparison PNGs, click <strong>Reset to Centered (1.33)</strong> once, then build each slide by adjusting sliders or clicking scenarios <em>without</em> clicking "New Random Sample." That way, the underlying baseline points stay identical across slides and learners see pure cause-and-effect!
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3>Recommended 8-Slide Deck Blueprint (Ready-to-Build Recipe)</h3>
+      <p style="margin-top:0;">Follow this exact sequence to build a complete 45-to-60-minute Process Capability &amp; Stability slide deck in under 5 minutes:</p>
+
+      <table class="slide-table">
+        <thead>
+          <tr>
+            <th style="width:72px;">Slide</th>
+            <th style="width:190px;">Slide Title</th>
+            <th style="width:240px;">Simulator Setup &amp; Capture</th>
+            <th>Recommended Speaker Notes / Key Point</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="slide-num">Slide 1</td>
+            <td><strong>The Gold Standard: Stable &amp; Capable</strong></td>
+            <td>Click <span class="pill-inline">Centered &amp; Capable (1.33)</span> &rarr; click <strong>Download Charts PNG</strong> (16:9 full summary).</td>
+            <td>Introduce the four views together: Histogram (Voice of Customer vs. Process), Normality Plot (assumption check), X-Bar (location over time), and Range (spread over time).</td>
+          </tr>
+          <tr>
+            <td class="slide-num">Slide 2</td>
+            <td><strong>Why Stability Comes First</strong></td>
+            <td>Click <span class="pill-inline">Capable but Unstable</span> &rarr; click <strong>Download Charts PNG</strong>.</td>
+            <td>Highlight the trap: Cp still reads ~1.33, yet X-Bar is out of control. Ask the audience whether they trust a capability forecast on an unpredictable process.</td>
+          </tr>
+          <tr>
+            <td class="slide-num">Slide 3</td>
+            <td><strong>Potential vs. Actual: Cp vs. Cpk</strong></td>
+            <td>Export <strong>Histogram PNG</strong> from <em>Centered (1.33)</em> on the left; export <strong>Histogram PNG</strong> from <em>Stable but Off-Center</em> on the right.</td>
+            <td>Place the two histograms side by side. Same spread (Cp = 1.33), dramatically different customer experience (Cpk drops &lt; 0.75). Emphasize centering before capital investment.</td>
+          </tr>
+          <tr>
+            <td class="slide-num">Slide 4</td>
+            <td><strong>Short-Term vs. Long-Term: Cp vs. Pp</strong></td>
+            <td>Click <span class="pill-inline">Between-Subgroup Drift</span> &rarr; export <strong>Histogram PNG</strong> + <strong>X-Bar PNG</strong>.</td>
+            <td>Point to the dashed green Within curve vs. solid black Overall curve. Teach how Cp &gt;&gt; Pp diagnoses batch-to-batch, shift-to-shift, or lot-to-lot variation.</td>
+          </tr>
+          <tr>
+            <td class="slide-num">Slide 5</td>
+            <td><strong>In Control &ne; Capable</strong></td>
+            <td>Click <span class="pill-inline">Excessive Common-Cause Spread</span> &rarr; click <strong>Download Charts PNG</strong>.</td>
+            <td>Both control charts are green (In Control), yet out-of-spec defects are pouring out. Explain why operator tampering won't fix a common-cause capability gap.</td>
+          </tr>
+          <tr>
+            <td class="slide-num">Slide 6</td>
+            <td><strong>Reading Western Electric Rules</strong></td>
+            <td>Reset to 1.33 &rarr; check <strong>Outlier</strong>, <strong>2 of 3</strong>, and <strong>Trend</strong> on X-Bar &rarr; export <strong>X-Bar PNG</strong>.</td>
+            <td>Walk through the numbered Terra Cotta rule badges (1, 3, 5) on the chart. Show how Western Electric rules catch subtle process shifts long before parts fail specs.</td>
+          </tr>
+          <tr>
+            <td class="slide-num">Slide 7</td>
+            <td><strong>When Normality Breaks Down</strong></td>
+            <td>Export <strong>Normality Plot PNG</strong> from <em>Centered (1.33)</em> on left; export <strong>Normality Plot PNG</strong> from <em>Hard Boundary Skew</em> on right.</td>
+            <td>Contrast the straight-line normal fit (p &gt; 0.10) against curved points escaping the 95% CI (p &lt; 0.05). Discuss physical boundaries (zero-bound flatness, cycle time) and unilateral tolerances.</td>
+          </tr>
+          <tr>
+            <td class="slide-num">Slide 8</td>
+            <td><strong>The 100% Inspection Trap</strong></td>
+            <td>Click <span class="pill-inline">100% Inspection Sorting</span> &rarr; export <strong>Histogram PNG</strong> + <strong>Normality Plot PNG</strong>.</td>
+            <td>Show the sharp vertical cliffs at LSL/USL. Close with Deming's lesson: inspection sorts out bad parts at high cost and distorts data, but never improves the process.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const tabs = document.querySelectorAll(".method-tab");
+  const panels = document.querySelectorAll(".method-panel");
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      tabs.forEach(t => {
+        const active = t === tab;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      panels.forEach(p => p.classList.toggle("active", p.id === tab.dataset.panel));
+    });
+  });
+})();
+</script>
+</body>
+</html>

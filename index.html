@@ -75,8 +75,44 @@
     flex-direction: column;
     align-items: flex-end;
     justify-content: center;
+    gap: 6px;
     text-align: right;
     flex-shrink: 0;
+  }
+
+  .guide-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .guide-link-btn {
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-primary);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .guide-link-btn:hover {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .guide-link-btn.learner {
+    color: #3d593d;
+    border-color: rgba(92, 122, 92, 0.55);
+  }
+
+  .guide-link-btn.learner:hover {
+    background: var(--tqbd-accent);
+    border-color: var(--tqbd-accent);
+    color: var(--tqbd-bg);
   }
 
   .sim-brand-caption {
@@ -1004,6 +1040,10 @@
     </div>
     <div class="sim-right-brand">
       <span class="sim-brand-caption">Interactive SPC &amp; Capability Teaching Simulator<br />(20 Subgroups &times; n = 5)</span>
+      <div class="guide-links">
+        <a class="guide-link-btn" href="instructor-guide.html" target="_blank" rel="noopener">Instructor Guide</a>
+        <a class="guide-link-btn learner" href="learner-guide.html" target="_blank" rel="noopener">Learner Guide</a>
+      </div>
     </div>
   </header>
 

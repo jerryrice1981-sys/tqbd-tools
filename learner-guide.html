@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Learner Guide — Process Capability &amp; Stability | The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-chart: #d4924a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.66;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .guide-wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 20px 52px;
+  }
+
+  /* Header */
+  .guide-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 6px solid var(--tqbd-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--tqbd-accent);
+    color: var(--tqbd-bg);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .guide-title {
+    margin: 0 0 4px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    line-height: 1.15;
+    color: var(--tqbd-primary);
+  }
+
+  .guide-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-alert);
+    padding-bottom: 1px;
+  }
+
+  .guide-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--tqbd-label);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover { background: var(--tqbd-muted); border-color: var(--tqbd-primary); }
+  .btn-primary { background: var(--tqbd-primary); border-color: var(--tqbd-primary); color: var(--tqbd-bg); }
+  .btn-primary:hover { background: #734c20; border-color: #734c20; }
+  .btn-accent { background: var(--tqbd-accent); border-color: var(--tqbd-accent); color: var(--tqbd-bg); }
+  .btn-accent:hover { background: #4b654b; border-color: #4b654b; }
+
+  /* Quick Nav TOC */
+  .toc-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .toc-label {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--tqbd-primary);
+    margin-right: 4px;
+  }
+
+  .toc-link {
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--tqbd-text);
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .toc-link:hover {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  /* Module Cards */
+  .module-card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .mod-kicker {
+    display: inline-block;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--tqbd-alert);
+    margin-bottom: 3px;
+  }
+
+  .module-card h2 {
+    margin: 0 0 12px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--tqbd-primary);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--tqbd-secondary);
+  }
+
+  .module-card h3 {
+    margin: 16px 0 6px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--tqbd-text);
+  }
+
+  .module-card p { margin: 0 0 10px; }
+  .module-card ul, .module-card ol { margin: 0 0 12px; padding-left: 20px; }
+  .module-card li { margin-bottom: 5px; }
+
+  /* 2x2 Matrix */
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0 14px;
+  }
+
+  .matrix-cell {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+
+  .matrix-cell.good { border-left: 5px solid var(--tqbd-accent); }
+  .matrix-cell.warn { border-left: 5px solid var(--tqbd-chart); }
+  .matrix-cell.alert { border-left: 5px solid var(--tqbd-alert); }
+  .matrix-cell.bad { border-left: 5px solid var(--tqbd-terracotta); }
+
+  .matrix-cell strong {
+    display: block;
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  /* Try It Box */
+  .try-box {
+    background: #fffdf9;
+    border: 1px solid var(--tqbd-primary);
+    border-left: 5px solid var(--tqbd-primary);
+    border-radius: var(--radius-md);
+    padding: 12px 15px;
+    margin: 14px 0 12px;
+    font-size: 13px;
+  }
+
+  .try-box .try-title {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--tqbd-primary);
+    margin-bottom: 6px;
+  }
+
+  .try-box ol { margin: 0; padding-left: 18px; }
+  .try-box li { margin-bottom: 4px; }
+
+  .pill-inline {
+    display: inline-block;
+    background: var(--tqbd-muted);
+    border: 1px solid var(--tqbd-border);
+    color: var(--tqbd-primary);
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+
+  /* Self-Check Q&A */
+  details.self-check {
+    background: rgba(92, 122, 92, 0.10);
+    border: 1px solid rgba(92, 122, 92, 0.40);
+    border-radius: var(--radius-md);
+    padding: 9px 13px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  details.self-check summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #365236;
+    list-style-position: inside;
+  }
+
+  details.self-check p {
+    margin: 8px 0 2px;
+    color: var(--tqbd-text);
+  }
+
+  /* Info / Formula Tables */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-size: 12.8px;
+    margin: 10px 0 12px;
+  }
+
+  .ref-table th, .ref-table td {
+    border: 1px solid var(--tqbd-secondary);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .ref-table thead th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .formula {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--tqbd-primary);
+    background: var(--tqbd-muted);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .status-chip {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .chip-good { background: rgba(92, 122, 92, 0.16); color: #365236; }
+  .chip-warn { background: rgba(200, 103, 58, 0.18); color: #9e4820; }
+  .chip-bad  { background: rgba(216, 68, 38, 0.16); color: #a82b12; }
+
+  @media (max-width: 720px) {
+    .matrix-grid { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 11.5px; }
+    .guide-wrap { max-width: none; padding: 0; }
+    .header-actions, .toc-bar { display: none !important; }
+    .module-card { break-inside: avoid; box-shadow: none; }
+    details.self-check { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <header class="guide-header">
+    <div>
+      <span class="badge">The Quality Breakdown &bull; Learner Guide</span>
+      <h1 class="guide-title">Mastering Process Capability <span>&amp; Stability</span></h1>
+      <p class="guide-sub">A hands-on conceptual deep dive designed to be read right alongside the interactive simulator</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="index.html">Open Simulator</a>
+      <a class="btn btn-accent" href="instructor-guide.html">Instructor Guide</a>
+      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <nav class="toc-bar" aria-label="Module Navigation">
+    <span class="toc-label">Jump to:</span>
+    <a class="toc-link" href="#mod1">1. Stability vs. Capability</a>
+    <a class="toc-link" href="#mod2">2. X-Bar, Range &amp; Rules</a>
+    <a class="toc-link" href="#mod3">3. Cp, Cpk, Pp &amp; Ppk</a>
+    <a class="toc-link" href="#mod4">4. Normality &amp; AD Test</a>
+    <a class="toc-link" href="#mod5">5. Sampling &amp; Outliers</a>
+    <a class="toc-link" href="#mod6">6. Formula Reference</a>
+  </nav>
+
+  <!-- MODULE 1 -->
+  <section class="module-card" id="mod1">
+    <span class="mod-kicker">Module 1 &bull; The Big Picture</span>
+    <h2>Two Different Questions: Is It Stable? Is It Capable?</h2>
+    <p>
+      Every quality study starts by separating two voices that people constantly mix up:
+    </p>
+    <ul>
+      <li><strong>Voice of the Process (Stability):</strong> Is the process behaving consistently and predictably over time? Answered by <strong>Control Charts (X-Bar &amp; Range)</strong> using <em>Control Limits</em> calculated from the data itself.</li>
+      <li><strong>Voice of the Customer (Capability):</strong> Does the process consistently meet customer requirements? Answered by <strong>Histogram &amp; Capability Indices (Cp, Cpk, Pp, Ppk)</strong> using <em>Specification Limits (LSL / USL)</em> set by engineering or the customer.</li>
+    </ul>
+
+    <div class="matrix-grid">
+      <div class="matrix-cell good">
+        <strong>1. Stable &amp; Capable (The Goal)</strong>
+        Predictable over time and comfortably inside LSL/USL. Keep monitoring—don't over-adjust!
+      </div>
+      <div class="matrix-cell warn">
+        <strong>2. Stable &amp; Not Capable</strong>
+        Predictable, but consistently making defects. Requires <em>systemic</em> change (recentering or reducing common-cause spread), not firefighting.
+      </div>
+      <div class="matrix-cell alert">
+        <strong>3. Unstable &amp; "Capable" (The Trap)</strong>
+        Today's parts happen to be inside spec, but special causes are active. Tomorrow's performance is a gamble—fix stability first!
+      </div>
+      <div class="matrix-cell bad">
+        <strong>4. Unstable &amp; Not Capable</strong>
+        Unpredictable and producing defects. Stop, find and eliminate special causes first, then tackle capability.
+      </div>
+    </div>
+
+    <div class="try-box">
+      <div class="try-title">Bring It to Life in the Simulator</div>
+      <ol>
+        <li>Click <span class="pill-inline">Centered &amp; Capable (1.33)</span> — this is Quadrant 1 (Stable &amp; Capable).</li>
+        <li>Click <span class="pill-inline">Excessive Common-Cause Spread</span> — this is Quadrant 2 (In Control on both charts, yet failing capability!).</li>
+        <li>Click <span class="pill-inline">Capable but Unstable</span> — this is Quadrant 3 (Cp still looks healthy at ~1.33 while X-Bar goes Out of Control).</li>
+      </ol>
+    </div>
+
+    <details class="self-check">
+      <summary>Check Your Understanding: Why must you verify Stability BEFORE calculating Capability?</summary>
+      <p>
+        Capability indices assume your process has a single, consistent distribution that will still exist tomorrow. If your process is unstable (shifting, drifting, or spiking), the histogram is just a snapshot of moving parts—so a Cpk or Ppk number cannot predict future defect rates.
+      </p>
+    </details>
+  </section>
+
+  <!-- MODULE 2 -->
+  <section class="module-card" id="mod2">
+    <span class="mod-kicker">Module 2 &bull; Process Stability</span>
+    <h2>Reading X-Bar &amp; Range Charts (and Western Electric Rules)</h2>
+    <p>
+      In this simulator, we collect <strong>20 rational subgroups of 5 consecutive measurements</strong> (100 observations total). Each subgroup gives us two numbers:
+    </p>
+    <ul>
+      <li><strong>Subgroup Average (X&#773;):</strong> Tracks the <em>location</em> (centering) of the process over time on the <strong>X-Bar Chart</strong>.</li>
+      <li><strong>Subgroup Range (R = Max &minus; Min):</strong> Tracks the <em>short-term spread</em> (consistency within a subgroup) on the <strong>Range (R) Chart</strong>.</li>
+    </ul>
+
+    <h3>Golden Rule: Always Read the Range Chart First</h3>
+    <p>
+      Look at the formula for X-Bar control limits: <span class="formula">UCL / LCL = X&#773;&#773; &plusmn; A&#8322; &middot; R&#773;</span> (for <em>n = 5</em>, <code>A&#8322; = 0.577</code>). Because X-Bar's control limits are built directly from <strong>R&#773;</strong>, an unstable Range chart corrupts the X-Bar limits! Always confirm the Range chart is In Control before trusting the X-Bar chart.
+    </p>
+
+    <h3>Common-Cause vs. Special-Cause Variation</h3>
+    <ul>
+      <li><strong>Common-Cause Variation:</strong> The natural, built-in noise of the system (random scatter inside the control limits with no unusual patterns).</li>
+      <li><strong>Special-Cause Variation:</strong> An assignable, non-random event (tool breakage, new material batch, shift change, calibration drift). We detect special causes using the <strong>5 Western Electric Rules</strong> built into the simulator:</li>
+    </ul>
+
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th style="width:90px;">Rule</th>
+          <th style="width:170px;">Pattern Name</th>
+          <th>Trigger Condition</th>
+          <th>What It Usually Signals</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Rule 1</strong></td>
+          <td>Outlier</td>
+          <td>1 point beyond &plusmn;3&sigma; (above UCL or below LCL)</td>
+          <td>Sudden shock, broken tool, wrong setup, or measurement typo</td>
+        </tr>
+        <tr>
+          <td><strong>Rule 2</strong></td>
+          <td>Change in Level (Shift)</td>
+          <td>8+ consecutive points on the same side of centerline</td>
+          <td>Sustained mean shift (new lot, new operator, calibration offset)</td>
+        </tr>
+        <tr>
+          <td><strong>Rule 3</strong></td>
+          <td>Trend</td>
+          <td>6+ consecutive points steadily increasing or decreasing</td>
+          <td>Gradual tool wear, temperature creep, chemical depletion</td>
+        </tr>
+        <tr>
+          <td><strong>Rule 5</strong></td>
+          <td>2 of 3 Warning</td>
+          <td>2 out of 3 consecutive points beyond &plusmn;2&sigma; on same side</td>
+          <td>Early warning of an emerging shift or widening spread</td>
+        </tr>
+        <tr>
+          <td><strong>Rule 6</strong></td>
+          <td>4 of 5 Warning</td>
+          <td>4 out of 5 consecutive points beyond &plusmn;1&sigma; on same side</td>
+          <td>Subtle, persistent off-center drift before hitting 3&sigma;</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="try-box">
+      <div class="try-title">Bring It to Life in the Simulator</div>
+      <ol>
+        <li>Click <span class="pill-inline">Reset to Centered (1.33)</span>, then scroll to <strong>Break the Rules!</strong></li>
+        <li>Check <strong>Outlier</strong> on the <strong>X-Bar</strong> row. Notice the Range chart does <em>not</em> move at all—because shifting a subgroup's average leaves its internal spread untouched!</li>
+        <li>Uncheck X-Bar Outlier and check <strong>Outlier</strong> on the <strong>Range (R)</strong> row. Notice the X-Bar points stay put, yet the X-Bar <em>UCL and LCL widen</em> because R&#773; increased!</li>
+      </ol>
+    </div>
+
+    <details class="self-check">
+      <summary>Check Your Understanding: Why shouldn't you plot LSL and USL on an X-Bar chart?</summary>
+      <p>
+        Specification limits (LSL/USL) apply to <em>individual parts</em>, whereas an X-Bar chart plots <em>averages of 5 parts</em>. Averages vary much less than individual parts (by a factor of &radic;5 &approx; 2.24), so comparing subgroup averages to spec limits creates a dangerous false sense of security.
+      </p>
+    </details>
+  </section>
+
+  <!-- MODULE 3 -->
+  <section class="module-card" id="mod3">
+    <span class="mod-kicker">Module 3 &bull; Process Capability</span>
+    <h2>Decoding Cp, Cpk, Pp, and Ppk (Within vs. Overall Spread)</h2>
+    <p>
+      Capability indices compare the <strong>allowed tolerance width</strong> (USL &minus; LSL) against the <strong>actual process spread</strong> (6&sigma;). There are two crucial distinctions:
+    </p>
+    <ol>
+      <li><strong>Potential vs. Actual (Cp vs. Cpk):</strong> <strong>Cp</strong> only looks at how narrow your bell curve is relative to the spec window—it completely ignores whether you're centered! <strong>Cpk</strong> takes the worse of the two sides (<em>Cpk Lower</em> vs. <em>Cpk Upper</em>), penalizing you if your mean drifts toward either spec limit.</li>
+      <li><strong>Short-Term / Within vs. Long-Term / Overall (Cp/Cpk vs. Pp/Ppk):</strong>
+        <ul>
+          <li><strong>Cp &amp; Cpk</strong> use <em>within-subgroup</em> standard deviation (<span class="formula">&sigma;&#770;_within = R&#773; / d&#8322;</span>, where <code>d&#8322; = 2.326</code> for <em>n = 5</em>). This represents the <strong>best your process could do</strong> if you eliminated all subgroup-to-subgroup drift.</li>
+          <li><strong>Pp &amp; Ppk</strong> use <em>overall</em> sample standard deviation (<span class="formula">s_overall</span> across all 100 individual points). This reflects what the customer <strong>actually experienced</strong> including any drift between subgroups.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>Interpreting Capability Benchmarks</h3>
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th style="width:120px;">Index Value</th>
+          <th style="width:140px;">Simulator Color</th>
+          <th>Practical Meaning (Centered Normal Process)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>&lt; 1.00</strong></td>
+          <td><span class="status-chip chip-bad">Not Capable</span></td>
+          <td>Process spread exceeds spec width; noticeable defects (&gt; 2,700 PPM).</td>
+        </tr>
+        <tr>
+          <td><strong>1.00 &ndash; 1.32</strong></td>
+          <td><span class="status-chip chip-warn">Marginal</span></td>
+          <td>Barely fits inside specs; any small mean shift creates scrap.</td>
+        </tr>
+        <tr>
+          <td><strong>1.33</strong></td>
+          <td><span class="status-chip chip-good">Capable (4&sigma;)</span></td>
+          <td>Standard industry minimum for existing processes (~63 PPM if centered).</td>
+        </tr>
+        <tr>
+          <td><strong>&ge; 1.67</strong></td>
+          <td><span class="status-chip chip-good">Highly Capable</span></td>
+          <td>Often required for new equipment, safety-critical parts, or PPAP (&lt; 1 PPM).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Unilateral (One-Sided) Tolerances</h3>
+    <p>
+      Many real characteristics only have <em>one</em> spec limit—like maximum flatness or contamination (<strong>Upper Only</strong>) or minimum tensile strength (<strong>Lower Only</strong>). In unilateral mode, <strong>Cp</strong> and <strong>Pp</strong> are <code>N/A</code> because there is no two-sided spec width; capability is judged solely by the active one-sided index (<strong>Cpk</strong> and <strong>Ppk</strong>).
+    </p>
+
+    <div class="try-box">
+      <div class="try-title">Bring It to Life in the Simulator</div>
+      <ol>
+        <li>Click <span class="pill-inline">Stable but Off-Center</span>: Notice <strong>Cp = 1.33</strong> while <strong>Cpk drops below 0.75</strong>. That gap proves centering is the problem!</li>
+        <li>Click <span class="pill-inline">Between-Subgroup Drift</span>: Watch the <strong>dashed green Within curve</strong> stay narrow inside specs while the <strong>solid black Overall curve</strong> widens past LSL/USL—<strong>Cp stays ~1.33 while Pp plunges</strong>.</li>
+        <li>Switch Tolerance Mode to <span class="pill-inline">Upper Only</span> and watch Cp, Pp, and Cpk Lower become <code>N/A</code>.</li>
+      </ol>
+    </div>
+
+    <details class="self-check">
+      <summary>Check Your Understanding: A process has Cp = 1.65, Cpk = 1.60, Pp = 0.92, and Ppk = 0.89. Where should you focus?</summary>
+      <p>
+        Focus on <strong>between-subgroup variation</strong> (shift changes, material lots, setup differences, or drift over time). Because Cp &approx; Cpk &approx; 1.6, the process is well-centered and inherently very tight within each subgroup—the problem happens <em>between</em> subgroups!
+      </p>
+    </details>
+  </section>
+
+  <!-- MODULE 4 -->
+  <section class="module-card" id="mod4">
+    <span class="mod-kicker">Module 4 &bull; The Normality Assumption</span>
+    <h2>Normality Plots, Anderson-Darling &amp; Hard Boundaries</h2>
+    <p>
+      Standard Cp, Cpk, Pp, and Ppk formulas translate directly into predicted defect rates (PPM) <strong>only if the data follows a Normal (bell-shaped) distribution</strong>. If your data is heavily skewed, flat-topped, heavy-tailed, or chopped off by sorting, normal-based capability numbers can dramatically understate or overstate your true defect rate.
+    </p>
+    <p>
+      <a class="btn btn-primary" href="normal-distribution-deep-dive.html" target="_blank" rel="noopener">Deep Dive: Normal Probability, Standard Deviation &amp; t-Values &rarr;</a>
+    </p>
+
+    <h3>How to Read the Normality Plot</h3>
+    <ul>
+      <li><strong>Straight Green Line:</strong> Where the points <em>would</em> fall if the data were perfectly Normal, bounded by dashed <strong>95% confidence bands</strong>.</li>
+      <li><strong>Anderson-Darling (AD) Statistic:</strong> Measures how far the plotted points deviate from the straight line (especially in the tails). Smaller AD = closer to Normal.</li>
+      <li><strong>p-value Thresholds (Light-Up Indicator):</strong>
+        <ul>
+          <li><span class="status-chip chip-good">p &ge; 0.10 &mdash; Normal</span> No statistical evidence against normality. Standard capability indices are trustworthy.</li>
+          <li><span class="status-chip chip-warn">0.05 &le; p &lt; 0.10 &mdash; Borderline</span> Watch closely; mild skewness, kurtosis, or a stray outlier may be creeping in.</li>
+          <li><span class="status-chip chip-bad">p &lt; 0.05 &mdash; Non-Normal</span> Card lights up Terra Cotta! Do <strong>not</strong> blindly report normal Cpk/Ppk—investigate physical boundaries, mixtures, or sorting first, or use a non-normal distribution fit / transformation.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>Three Common Causes of Non-Normality</h3>
+    <ul>
+      <li><strong>Skewness &amp; Kurtosis:</strong> Asymmetric tails (skewness) or unusually heavy/flat tails (kurtosis) bend the Normality Plot into a curve or S-shape.</li>
+      <li><strong>Physical Hard Limits:</strong> Measurements that cannot cross a physical wall (e.g., flatness &ge; 0, concentricity &ge; 0, purity &le; 100%) naturally pile up and skew away from the boundary.</li>
+      <li><strong>100% Inspection Sorting:</strong> Screening out parts beyond LSL/USL chops off the histogram tails into sharp vertical cliffs—breaking normality and hiding the true process spread.</li>
+    </ul>
+
+    <div class="try-box">
+      <div class="try-title">Bring It to Life in the Simulator</div>
+      <ol>
+        <li>Reset to 1.33, then slowly drag <strong>Skewness Shift</strong> right until the Normality Plot border turns amber and then pulses Terra Cotta (<code>p &lt; 0.05</code>).</li>
+        <li>Click <span class="pill-inline">Hard Boundary Skew</span> to see a physical floor bend the probability plot.</li>
+        <li>Click <span class="pill-inline">100% Inspection Sorting</span> to see how screening at LSL/USL creates vertical cliff walls and fails Anderson-Darling!</li>
+      </ol>
+    </div>
+
+    <details class="self-check">
+      <summary>Check Your Understanding: Does a p-value of 0.45 "prove" your data is 100% Normal?</summary>
+      <p>
+        Technically, no—it means we <em>fail to reject</em> normality (there isn't enough evidence to say it's non-normal). Always combine the p-value with a visual check of the Histogram, Normality Plot, and your engineering knowledge of the process.
+      </p>
+    </details>
+  </section>
+
+  <!-- MODULE 5 -->
+  <section class="module-card" id="mod5">
+    <span class="mod-kicker">Module 5 &bull; Real-World Data Traps</span>
+    <h2>Sampling Variability &amp; The Power of One Bad Data Point</h2>
+    <p>
+      In textbooks, distributions look smooth and exact. On the shop floor, you only ever see a <em>sample</em> (here, 100 pieces). Two practical realities show up quickly in this simulator:
+    </p>
+    <ul>
+      <li><strong>Sampling Noise:</strong> Even when a process is locked at a true Cp of 1.33, drawing 100 random parts will regularly yield sample Cp values anywhere from ~1.15 to ~1.55. That's why quality engineers think in <em>confidence intervals</em>, not single point estimates.</li>
+      <li><strong>Data Integrity (Typos &amp; Measurement Errors):</strong> A single transposed digit or bad gage reading inflates a subgroup's range, widens control limits for the entire chart, lowers Pp/Ppk, and can trigger a false non-normality alarm.</li>
+    </ul>
+
+    <div class="try-box">
+      <div class="try-title">Bring It to Life in the Simulator</div>
+      <ol>
+        <li>Click <span class="pill-inline">New Random Sample</span> several times and track the highest and lowest <strong>Cpk</strong> you observe from the exact same underlying process.</li>
+        <li>Click <span class="pill-inline">Reset to Centered (1.33)</span>, then click any single cell in the <strong>20 &times; 5 Subgroup Data Table</strong> and type <code>16.50</code>. Watch all 4 charts react instantly—then click <span class="pill-inline">Clear Manual Edits</span> to restore normality.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- MODULE 6 -->
+  <section class="module-card" id="mod6">
+    <span class="mod-kicker">Module 6 &bull; Quick Reference</span>
+    <h2>Formula &amp; Constants Reference Sheet (n = 5, k = 20)</h2>
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th style="width:190px;">Metric / Limit</th>
+          <th style="width:260px;">Formula</th>
+          <th>Notes (Subgroup Size n = 5)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Within-Subgroup Std Dev</strong></td>
+          <td><span class="formula">&sigma;&#770;_within = R&#773; / d&#8322;</span></td>
+          <td><code>d&#8322; = 2.326</code> (short-term / potential spread)</td>
+        </tr>
+        <tr>
+          <td><strong>Overall Std Dev</strong></td>
+          <td><span class="formula">s = &radic;[ &Sigma;(x&#7522; &minus; x&#773;)&sup2; / (N &minus; 1) ]</span></td>
+          <td><code>N = 100</code> observations (long-term / customer spread)</td>
+        </tr>
+        <tr>
+          <td><strong>Cp / Pp</strong></td>
+          <td><span class="formula">(USL &minus; LSL) / (6 &middot; &sigma;)</span></td>
+          <td>Uses <code>&sigma;&#770;_within</code> for Cp; <code>s</code> for Pp (Bilateral only)</td>
+        </tr>
+        <tr>
+          <td><strong>Cpk / Ppk</strong></td>
+          <td><span class="formula">min[ (USL &minus; X&#773;&#773;)/3&sigma;, (X&#773;&#773; &minus; LSL)/3&sigma; ]</span></td>
+          <td>Uses active side only for Unilateral tolerances</td>
+        </tr>
+        <tr>
+          <td><strong>X-Bar Control Limits</strong></td>
+          <td><span class="formula">X&#773;&#773; &plusmn; A&#8322; &middot; R&#773;</span></td>
+          <td><code>A&#8322; = 0.577</code> for n = 5</td>
+        </tr>
+        <tr>
+          <td><strong>Range Control Limits</strong></td>
+          <td><span class="formula">LCL = D&#8323; &middot; R&#773;, &nbsp;UCL = D&#8324; &middot; R&#773;</span></td>
+          <td><code>D&#8323; = 0</code>, <code>D&#8324; = 2.114</code> for n = 5</td>
+        </tr>
+        <tr>
+          <td><strong>Anderson-Darling</strong></td>
+          <td><span class="formula">A*&sup2; = A&sup2;(1 + 0.75/N + 2.25/N&sup2;)</span></td>
+          <td><code>p &lt; 0.05</code> indicates statistically significant non-normality</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>

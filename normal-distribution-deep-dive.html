@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Normal Probability, Standard Deviation &amp; t-Values — The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-chart: #d4924a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.66;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 18px 20px 52px;
+  }
+
+  .page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 6px solid var(--tqbd-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .page-title {
+    margin: 0 0 4px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 25px;
+    line-height: 1.18;
+    color: var(--tqbd-primary);
+  }
+
+  .page-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-alert);
+    padding-bottom: 1px;
+  }
+
+  .page-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--tqbd-label);
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover { background: var(--tqbd-muted); border-color: var(--tqbd-primary); }
+  .btn-primary { background: var(--tqbd-primary); border-color: var(--tqbd-primary); color: var(--tqbd-bg); }
+  .btn-primary:hover { background: #734c20; border-color: #734c20; }
+  .btn-accent { background: var(--tqbd-accent); border-color: var(--tqbd-accent); color: var(--tqbd-bg); }
+  .btn-accent:hover { background: #4b654b; border-color: #4b654b; }
+
+  .card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .kicker {
+    display: inline-block;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--tqbd-alert);
+    margin-bottom: 3px;
+  }
+
+  .card h2 {
+    margin: 0 0 12px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 19px;
+    color: var(--tqbd-primary);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--tqbd-secondary);
+  }
+
+  .card h3 {
+    margin: 14px 0 6px;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--tqbd-text);
+  }
+
+  .card p { margin: 0 0 10px; }
+  .card ul, .card ol { margin: 0 0 12px; padding-left: 20px; }
+  .card li { margin-bottom: 5px; }
+
+  .formula-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-left: 4px solid var(--tqbd-primary);
+    border-radius: var(--radius-md);
+    padding: 11px 15px;
+    margin: 12px 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--tqbd-primary);
+  }
+
+  .formula-inline {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--tqbd-primary);
+    background: var(--tqbd-muted);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .diagram-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 14px 12px 10px;
+    margin: 14px 0;
+    text-align: center;
+  }
+
+  .diagram-caption {
+    font-size: 12px;
+    color: var(--tqbd-label);
+    margin-top: 6px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .info-panel {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+
+  .info-panel strong {
+    display: block;
+    font-family: "Lato", Arial, sans-serif;
+    color: var(--tqbd-primary);
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-size: 12.8px;
+    margin: 12px 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ref-table th, .ref-table td {
+    border: 1px solid var(--tqbd-secondary);
+    padding: 8px 10px;
+    text-align: left;
+  }
+
+  .ref-table thead th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-primary);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  /* Interactive Z vs t Explorer */
+  .explorer-box {
+    background: #fffdf9;
+    border: 1px solid var(--tqbd-primary);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin: 14px 0;
+  }
+
+  .explorer-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .ctrl-group label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .ctrl-val {
+    color: var(--tqbd-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--tqbd-secondary);
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--tqbd-primary);
+    border: 2px solid var(--tqbd-bg);
+    box-shadow: 0 1px 4px rgba(44, 36, 22, 0.35);
+  }
+
+  .explorer-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .e-stat {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .e-stat .lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--tqbd-label);
+  }
+
+  .e-stat .num {
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 17px;
+    color: var(--tqbd-text);
+    margin-top: 2px;
+  }
+
+  .e-stat.z-stat .num { color: var(--tqbd-accent); }
+  .e-stat.t-stat .num { color: var(--tqbd-terracotta); }
+
+  .canvas-holder {
+    width: 100%;
+    height: 210px;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-secondary);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .canvas-holder canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .callout-note {
+    background: rgba(92, 122, 92, 0.11);
+    border-left: 4px solid var(--tqbd-accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 740px) {
+    .two-col, .explorer-controls { grid-template-columns: 1fr; }
+    .explorer-stats { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media print {
+    body { background: #fff; font-size: 11.5px; }
+    .wrap { max-width: none; padding: 0; }
+    .header-actions { display: none !important; }
+    .card { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-header">
+    <div>
+      <span class="badge">The Quality Breakdown &bull; Concept Deep Dive</span>
+      <h1 class="page-title">Normal Probability, <span>Standard Deviation &amp; t-Values</span></h1>
+      <p class="page-sub">How standard deviation, Z-scores, and Student's t-distribution turn process measurements into probabilities</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-accent" href="learner-guide.html">&larr; Back to Learner Guide</a>
+      <a class="btn btn-primary" href="index.html">Open Simulator</a>
+      <button class="btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <!-- SECTION 1: NORMAL DISTRIBUTION & STD DEV -->
+  <section class="card">
+    <span class="kicker">Part 1 &bull; The Bell Curve</span>
+    <h2>Standard Deviation (&sigma;) and the Empirical Rule</h2>
+    <p>
+      A Normal distribution is completely defined by just two numbers: its <strong>mean (&mu;)</strong>, which sets the center, and its <strong>standard deviation (&sigma;)</strong>, which measures the typical distance of observations from that center.
+    </p>
+    <p>
+      Because every Normal curve has the exact same symmetric shape, the percentage of observations falling within any number of standard deviations from the mean is always the same—known as the <strong>Empirical Rule (68&ndash;95&ndash;99.7%)</strong>:
+    </p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 720 220" width="100%" style="max-width:680px;height:auto;" role="img" aria-label="Normal distribution bell curve showing 68, 95, and 99.7 percent intervals">
+        <!-- Shaded 3 sigma -->
+        <path d="M 60 175 C 120 174, 150 160, 190 118 C 235 72, 285 24, 360 24 C 435 24, 485 72, 530 118 C 570 160, 600 174, 660 175 Z" fill="rgba(212,146,74,0.18)" />
+        <!-- Shaded 2 sigma -->
+        <path d="M 160 175 L 160 144 C 210 100, 275 24, 360 24 C 445 24, 510 100, 560 144 L 560 175 Z" fill="rgba(212,146,74,0.32)" />
+        <!-- Shaded 1 sigma -->
+        <path d="M 260 175 L 260 66 C 292 38, 325 24, 360 24 C 395 24, 428 38, 460 66 L 460 175 Z" fill="rgba(92,122,92,0.32)" />
+        <!-- Bell curve outline -->
+        <path d="M 30 175 C 100 175, 145 162, 190 118 C 235 72, 285 24, 360 24 C 435 24, 485 72, 530 118 C 575 162, 620 175, 690 175" fill="none" stroke="#2c2416" stroke-width="2.5" />
+        <!-- Baseline -->
+        <line x1="25" y1="175" x2="695" y2="175" stroke="#8b5e2a" stroke-width="1.5" />
+        <!-- Vertical sigma dividers -->
+        <g stroke="#7a6a52" stroke-width="1" stroke-dasharray="4 3">
+          <line x1="360" y1="22" x2="360" y2="175" stroke="#5c7a5c" stroke-width="1.6" />
+          <line x1="260" y1="66" x2="260" y2="175" />
+          <line x1="460" y1="66" x2="460" y2="175" />
+          <line x1="160" y1="144" x2="160" y2="175" />
+          <line x1="560" y1="144" x2="560" y2="175" />
+          <line x1="60" y1="170" x2="60" y2="175" />
+          <line x1="660" y1="170" x2="660" y2="175" />
+        </g>
+        <!-- Labels -->
+        <g font-family="Montserrat, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#2c2416" text-anchor="middle">
+          <text x="60" y="194">&minus;3&sigma;</text>
+          <text x="160" y="194">&minus;2&sigma;</text>
+          <text x="260" y="194">&minus;1&sigma;</text>
+          <text x="360" y="194" fill="#5c7a5c">&mu;</text>
+          <text x="460" y="194">+1&sigma;</text>
+          <text x="560" y="194">+2&sigma;</text>
+          <text x="660" y="194">+3&sigma;</text>
+        </g>
+        <!-- Percentage callouts -->
+        <g font-family="Lato, Arial, sans-serif" font-size="13" font-weight="900" text-anchor="middle">
+          <text x="360" y="114" fill="#365236">68.27%</text>
+          <text x="360" y="130" font-size="10.5" fill="#365236">(&plusmn;1&sigma;)</text>
+          <text x="210" y="156" font-size="11" fill="#8b5e2a">13.6%</text>
+          <text x="510" y="156" font-size="11" fill="#8b5e2a">13.6%</text>
+          <text x="115" y="168" font-size="10.5" fill="#c8673a">2.1%</text>
+          <text x="605" y="168" font-size="10.5" fill="#c8673a">2.1%</text>
+        </g>
+        <text x="360" y="213" font-family="Montserrat, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#7a6a52" text-anchor="middle">
+          &plusmn;2&sigma; = 95.45% &nbsp;&bull;&nbsp; &plusmn;3&sigma; = 99.73% (only 0.27% or 2,700 PPM outside &plusmn;3&sigma;)
+        </text>
+      </svg>
+      <div class="diagram-caption">
+        Area under the Normal curve equals probability. The total area across the entire curve is always 1.00 (100%).
+      </div>
+    </div>
+
+    <p>
+      Notice how directly this connects to SPC and Capability:
+    </p>
+    <ul>
+      <li><strong>Control Charts (&plusmn;3&sigma;):</strong> Under normal common-cause variation, 99.73% of subgroup means fall inside the control limits. Only about 3 in 1,000 subgroups fall outside by pure chance—which is why a point beyond &plusmn;3&sigma; (Rule 1) is a strong signal of a special cause.</li>
+      <li><strong>Capability (Cp = 1.00 vs. 1.33):</strong> When a centered normal process has <strong>Cp = 1.00</strong>, LSL and USL sit at <strong>&plusmn;3&sigma;</strong> (~2,700 PPM out of spec). When <strong>Cp = 1.33</strong>, LSL and USL sit at <strong>&plusmn;4&sigma;</strong> (~63 PPM out of spec).</li>
+    </ul>
+  </section>
+
+  <!-- SECTION 2: Z-SCORES -->
+  <section class="card">
+    <span class="kicker">Part 2 &bull; Standardizing Measurements</span>
+    <h2>Turning Any Measurement Into a Probability: Z-Scores</h2>
+    <p>
+      In practice, one process is measured in millimeters, another in PSI, and another in minutes. To calculate probability from a Normal curve without needing a separate chart for every unit of measure, we convert raw values into a <strong>Z-score</strong>:
+    </p>
+    <div class="formula-box">
+      Z = (x &minus; &mu;) / &sigma;
+    </div>
+    <p>
+      A Z-score simply answers one question: <strong>"How many standard deviations is this value away from the mean?"</strong>
+    </p>
+    <div class="two-col">
+      <div class="info-panel">
+        <strong>Example: Simulator Baseline (Cp = 1.33)</strong>
+        With Mean = <code>10.00</code>, &sigma; = <code>1.00</code>, and USL = <code>14.00</code>:<br />
+        <code>Z = (14.00 &minus; 10.00) / 1.00 = +4.00</code>.<br />
+        The area in the upper tail beyond Z = +4.00 is <strong>0.00317%</strong> (~31.7 PPM on the upper side, ~63.3 PPM total for both tails).
+      </div>
+      <div class="info-panel">
+        <strong>Connection to Cpk</strong>
+        Notice that <code>Cpk = Z_min / 3</code>!<br />
+        So if <code>Cpk = 1.00</code>, the nearest spec limit is <strong>3.00&sigma;</strong> away. If <code>Cpk = 1.33</code>, it is <strong>4.00&sigma;</strong> away. If <code>Cpk = 0.67</code>, it is only <strong>2.00&sigma;</strong> away (~2.28% defects on that side!).
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: STUDENT'S T-DISTRIBUTION -->
+  <section class="card">
+    <span class="kicker">Part 3 &bull; Estimating From a Sample</span>
+    <h2>Why the t-Value Matters When You Don't Know &sigma;</h2>
+    <p>
+      The Z-score formula assumes you know the <strong>true population standard deviation (&sigma;)</strong>. On the shop floor, you almost never know the true &sigma;—you only have a finite sample of <em>n</em> parts and must calculate the <strong>sample standard deviation (s)</strong>.
+    </p>
+    <p>
+      Because <em>s</em> is itself an estimate that bounces around from sample to sample (especially when <em>n</em> is small), using Z introduces extra risk of underestimating tail probabilities. In 1908, William Sealy Gosset (writing as "Student" while working at the Guinness brewery) solved this with the <strong>t-value</strong> and <strong>Student's t-distribution</strong>:
+    </p>
+    <div class="formula-box">
+      t = (x&#773; &minus; &mu;) / (s / &radic;n) &nbsp;&nbsp;with Degrees of Freedom:&nbsp;&nbsp; df = n &minus; 1
+    </div>
+    <ul>
+      <li><strong>Heavier Tails for Small Samples:</strong> When <em>n</em> is small (like a single subgroup of <em>n = 5</em>, so <code>df = 4</code>), the t-distribution is flatter in the center and has <strong>wider, heavier tails</strong> than the Normal Z-curve. That extra tail area accounts for our uncertainty in estimating <em>s</em>.</li>
+      <li><strong>Converges to Normal as n Grows:</strong> As sample size increases (<code>n = 30</code>, <code>n = 100</code>, ...), our estimate <em>s</em> becomes much more reliable, and the t-curve gradually narrows until it becomes virtually indistinguishable from the Normal Z-curve.</li>
+    </ul>
+
+    <table class="ref-table">
+      <thead>
+        <tr>
+          <th>Sample Size (n)</th>
+          <th>Degrees of Freedom (df = n &minus; 1)</th>
+          <th>95% Critical t-Value (two-tailed)</th>
+          <th>Two-Tail Probability Beyond &plusmn;2.00</th>
+          <th>Practical Takeaway</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>5</strong></td>
+          <td>4</td>
+          <td><strong>2.776</strong></td>
+          <td>11.61% (vs. 4.55% Normal)</td>
+          <td>Very wide tails—5 parts alone give rough uncertainty</td>
+        </tr>
+        <tr>
+          <td><strong>10</strong></td>
+          <td>9</td>
+          <td><strong>2.262</strong></td>
+          <td>7.66%</td>
+          <td>Still noticeably wider than Normal Z</td>
+        </tr>
+        <tr>
+          <td><strong>20</strong></td>
+          <td>19</td>
+          <td><strong>2.093</strong></td>
+          <td>6.00%</td>
+          <td>Closing in on Normal, moderate tail adjustment</td>
+        </tr>
+        <tr>
+          <td><strong>30</strong></td>
+          <td>29</td>
+          <td><strong>2.045</strong></td>
+          <td>5.49%</td>
+          <td>Classic rule-of-thumb threshold for moderate samples</td>
+        </tr>
+        <tr>
+          <td><strong>100</strong></td>
+          <td>99</td>
+          <td><strong>1.984</strong></td>
+          <td>4.82%</td>
+          <td>Matches our 20 &times; 5 simulator study; very close to Z</td>
+        </tr>
+        <tr>
+          <td><strong>&infin; (Normal Z)</strong></td>
+          <td>&infin;</td>
+          <td><strong>1.960</strong></td>
+          <td>4.55%</td>
+          <td>True population &sigma; known</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- INTERACTIVE Z vs t EXPLORER -->
+    <div class="explorer-box">
+      <h3 style="margin-top:0;color:#8b5e2a;">Interactive Explorer: Normal (Z) vs. Student's t-Distribution</h3>
+      <p style="font-size:12.5px;color:#7a6a52;margin-bottom:12px;">
+        Drag <strong>Sample Size (n)</strong> from 3 to 100 and watch the Terra Cotta <strong>t-curve</strong> tighten toward the Sage Green <strong>Normal (Z)</strong> curve, while the tail probability beyond your threshold shrinks.
+      </p>
+
+      <div class="explorer-controls">
+        <div class="ctrl-group">
+          <label for="slN">Sample Size (n) <span class="ctrl-val" id="outN">n = 5 (df = 4)</span></label>
+          <input type="range" id="slN" min="3" max="100" step="1" value="5" />
+        </div>
+        <div class="ctrl-group">
+          <label for="slVal">Threshold Value (|z| or |t|) <span class="ctrl-val" id="outVal">2.00</span></label>
+          <input type="range" id="slVal" min="0.5" max="3.5" step="0.05" value="2.00" />
+        </div>
+      </div>
+
+      <div class="explorer-stats">
+        <div class="e-stat z-stat">
+          <div class="lbl">Normal Z Two-Tail %</div>
+          <div class="num" id="statZProb">4.55%</div>
+        </div>
+        <div class="e-stat t-stat">
+          <div class="lbl">Student's t Two-Tail %</div>
+          <div class="num" id="statTProb">11.61%</div>
+        </div>
+        <div class="e-stat z-stat">
+          <div class="lbl">Normal 95% Critical Z</div>
+          <div class="num">1.960</div>
+        </div>
+        <div class="e-stat t-stat">
+          <div class="lbl">Student's t 95% Critical</div>
+          <div class="num" id="statTCrit">2.776</div>
+        </div>
+      </div>
+
+      <div class="canvas-holder">
+        <canvas id="ztCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="callout-note">
+      <strong>How This Connects Back to the Simulator:</strong> In the Process Capability Simulator, we use <strong>N = 100</strong> total measurements (20 subgroups of 5) so sample estimates are reasonably tight, yet clicking <em>New Random Sample</em> still shows natural wobble. If you instead tried to estimate capability from only 5 or 10 parts, the wider t-distribution tails show why your confidence interval around the mean and capability would be dramatically wider.
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function erf(x) {
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x);
+    const t = 1 / (1 + 0.3275911 * ax);
+    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return sign * y;
+  }
+
+  function normPDF(x) {
+    return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+  }
+
+  function normTwoTail(z) {
+    return 1 - erf(Math.abs(z) / Math.SQRT2);
+  }
+
+  // Lanczos log-gamma approximation for exact Student's t PDF
+  function logGamma(z) {
+    const p = [
+      676.5203681218851, -1259.1392167224028, 771.32342877765313,
+      -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+      9.9843695780195716e-6, 1.5056327351493116e-7
+    ];
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+    z -= 1;
+    let x = 0.99999999999980993;
+    for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+    const t = z + p.length - 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+
+  function tPDF(x, df) {
+    const logC = logGamma((df + 1) / 2) - logGamma(df / 2) - 0.5 * Math.log(df * Math.PI);
+    return Math.exp(logC - ((df + 1) / 2) * Math.log(1 + (x * x) / df));
+  }
+
+  // Accurate Simpson numerical integration of tPDF from 0 to |t|
+  function tTwoTail(tVal, df) {
+    const a = 0, b = Math.abs(tVal);
+    const steps = 160;
+    const h = (b - a) / steps;
+    let sum = tPDF(a, df) + tPDF(b, df);
+    for (let i = 1; i < steps; i++) {
+      sum += (i % 2 === 0 ? 2 : 4) * tPDF(a + i * h, df);
+    }
+    const centerArea = 2 * (sum * h / 3);
+    return Math.max(0, Math.min(1, 1 - centerArea));
+  }
+
+  // Bisection for 95% two-tailed critical t-value
+  function tCrit95(df) {
+    let lo = 1.95, hi = 13.0;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      if (tTwoTail(mid, df) > 0.05) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  function drawExplorer() {
+    const n = parseInt(document.getElementById("slN").value, 10);
+    const df = n - 1;
+    const thr = parseFloat(document.getElementById("slVal").value);
+
+    document.getElementById("outN").textContent = `n = ${n} (df = ${df})`;
+    document.getElementById("outVal").textContent = thr.toFixed(2);
+
+    const zProb = normTwoTail(thr) * 100;
+    const tProb = tTwoTail(thr, df) * 100;
+    const tc = tCrit95(df);
+
+    document.getElementById("statZProb").textContent = zProb.toFixed(2) + "%";
+    document.getElementById("statTProb").textContent = tProb.toFixed(2) + "%";
+    document.getElementById("statTCrit").textContent = tc.toFixed(3);
+
+    const canvas = document.getElementById("ztCanvas");
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(rect.width));
+    const h = Math.max(160, Math.floor(rect.height));
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = { top: 20, right: 20, bottom: 28, left: 20 };
+    const pw = w - pad.left - pad.right;
+    const ph = h - pad.top - pad.bottom;
+    const xMin = -4.5, xMax = 4.5, yMax = 0.44;
+    const toX = x => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+    const toY = y => pad.top + ph - (y / yMax) * ph;
+
+    // Shade t-distribution tails beyond +/- thr
+    ctx.fillStyle = "rgba(216, 68, 38, 0.22)";
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      const startX = side === -1 ? xMin : thr;
+      const endX = side === -1 ? -thr : xMax;
+      ctx.moveTo(toX(startX), toY(0));
+      for (let i = 0; i <= 50; i++) {
+        const xv = startX + (i / 50) * (endX - startX);
+        ctx.lineTo(toX(xv), toY(tPDF(xv, df)));
+      }
+      ctx.lineTo(toX(endX), toY(0));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Baseline & threshold markers
+    ctx.strokeStyle = "#c8b89a";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.left, toY(0));
+    ctx.lineTo(pad.left + pw, toY(0));
+    ctx.stroke();
+
+    ctx.save();
+    ctx.strokeStyle = "#D84426";
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 3]);
+    [-thr, thr].forEach(xv => {
+      const px = toX(xv);
+      ctx.beginPath();
+      ctx.moveTo(px, pad.top);
+      ctx.lineTo(px, toY(0));
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    // Normal Z curve (Sage Green)
+    ctx.strokeStyle = "#5c7a5c";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const xv = xMin + (i / 180) * (xMax - xMin);
+      const px = toX(xv), py = toY(normPDF(xv));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Student's t curve (Terra Cotta)
+    ctx.strokeStyle = "#D84426";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 180; i++) {
+      const xv = xMin + (i / 180) * (xMax - xMin);
+      const px = toX(xv), py = toY(tPDF(xv, df));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Legend inside canvas top-right
+    ctx.font = "700 11px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#5c7a5c";
+    ctx.fillText("— Normal (Z)", pad.left + pw - 4, pad.top + 4);
+    ctx.fillStyle = "#D84426";
+    ctx.fillText(`— Student's t (df=${df})`, pad.left + pw - 4, pad.top + 20);
+
+    // X ticks
+    ctx.fillStyle = "#7a6a52";
+    ctx.font = "600 10.5px Montserrat, Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    [-4, -3, -2, -1, 0, 1, 2, 3, 4].forEach(xv => {
+      ctx.fillText(xv === 0 ? "0" : (xv > 0 ? "+" + xv : String(xv)), toX(xv), toY(0) + 6);
+    });
+  }
+
+  document.getElementById("slN").addEventListener("input", drawExplorer);
+  document.getElementById("slVal").addEventListener("input", drawExplorer);
+  window.addEventListener("resize", drawExplorer);
+  drawExplorer();
+})();
+</script>
+</body>
+</html>
