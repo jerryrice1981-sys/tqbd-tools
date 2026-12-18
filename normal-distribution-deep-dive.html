@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Normal Probability, Standard Deviation &amp; t-Values — The Quality Breakdown</title>
+<title>Normal Probability, Standard Deviation &amp; Z-Scores — The Quality Breakdown</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
@@ -155,7 +155,7 @@
   }
 
   .card h3 {
-    margin: 14px 0 6px;
+    margin: 16px 0 6px;
     font-family: "Lato", Arial, sans-serif;
     font-weight: 900;
     font-size: 15px;
@@ -177,17 +177,6 @@
     font-size: 13.5px;
     font-weight: 700;
     color: var(--tqbd-primary);
-  }
-
-  .formula-inline {
-    font-family: Consolas, "Courier New", monospace;
-    font-weight: 700;
-    font-size: 12.5px;
-    color: var(--tqbd-primary);
-    background: var(--tqbd-muted);
-    padding: 2px 6px;
-    border-radius: 4px;
-    white-space: nowrap;
   }
 
   .diagram-box {
@@ -220,11 +209,11 @@
     font-size: 13px;
   }
 
-  .info-panel strong {
+  .info-panel strong.panel-hd {
     display: block;
     font-family: "Lato", Arial, sans-serif;
     color: var(--tqbd-primary);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
     font-size: 14px;
   }
 
@@ -256,19 +245,19 @@
     letter-spacing: 0.4px;
   }
 
-  /* Interactive Z vs t Explorer */
+  /* Interactive Z-Score & Capability Explorer */
   .explorer-box {
     background: #fffdf9;
     border: 1px solid var(--tqbd-primary);
     border-radius: var(--radius-lg);
     padding: 16px 18px;
-    margin: 14px 0;
+    margin: 16px 0 12px;
   }
 
   .explorer-controls {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 18px;
     margin-bottom: 14px;
   }
 
@@ -309,8 +298,8 @@
 
   .explorer-stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
     margin-bottom: 12px;
     font-variant-numeric: tabular-nums;
   }
@@ -319,12 +308,12 @@
     background: var(--tqbd-surface);
     border: 1px solid var(--tqbd-secondary);
     border-radius: var(--radius-md);
-    padding: 8px 10px;
+    padding: 7px 8px;
     text-align: center;
   }
 
   .e-stat .lbl {
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
     color: var(--tqbd-label);
@@ -333,17 +322,18 @@
   .e-stat .num {
     font-family: "Lato", Arial, sans-serif;
     font-weight: 900;
-    font-size: 17px;
+    font-size: 15.5px;
     color: var(--tqbd-text);
     margin-top: 2px;
   }
 
-  .e-stat.z-stat .num { color: var(--tqbd-accent); }
-  .e-stat.t-stat .num { color: var(--tqbd-terracotta); }
+  .e-stat.good .num { color: var(--tqbd-accent); }
+  .e-stat.warn .num { color: var(--tqbd-alert); }
+  .e-stat.bad  .num { color: var(--tqbd-terracotta); }
 
   .canvas-holder {
     width: 100%;
-    height: 210px;
+    height: 225px;
     background: var(--tqbd-bg);
     border: 1px solid var(--tqbd-secondary);
     border-radius: var(--radius-md);
@@ -362,12 +352,16 @@
     border-radius: 6px;
     padding: 10px 14px;
     font-size: 13px;
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
-  @media (max-width: 740px) {
+  @media (max-width: 820px) {
+    .explorer-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 680px) {
     .two-col, .explorer-controls { grid-template-columns: 1fr; }
-    .explorer-stats { grid-template-columns: 1fr 1fr; }
+    .explorer-stats { grid-template-columns: repeat(2, 1fr); }
   }
 
   @media print {
@@ -383,8 +377,8 @@
   <header class="page-header">
     <div>
       <span class="badge">The Quality Breakdown &bull; Concept Deep Dive</span>
-      <h1 class="page-title">Normal Probability, <span>Standard Deviation &amp; t-Values</span></h1>
-      <p class="page-sub">How standard deviation, Z-scores, and Student's t-distribution turn process measurements into probabilities</p>
+      <h1 class="page-title">Normal Probability, <span>Standard Deviation &amp; Z-Scores</span></h1>
+      <p class="page-sub">How standard deviation and Z-scores turn process measurements into tail probabilities, yield, and PPM</p>
     </div>
     <div class="header-actions">
       <a class="btn btn-accent" href="learner-guide.html">&larr; Back to Learner Guide</a>
@@ -393,19 +387,19 @@
     </div>
   </header>
 
-  <!-- SECTION 1: NORMAL DISTRIBUTION & STD DEV -->
+  <!-- PART 1: NORMAL DISTRIBUTION & STD DEV -->
   <section class="card">
     <span class="kicker">Part 1 &bull; The Bell Curve</span>
     <h2>Standard Deviation (&sigma;) and the Empirical Rule</h2>
     <p>
-      A Normal distribution is completely defined by just two numbers: its <strong>mean (&mu;)</strong>, which sets the center, and its <strong>standard deviation (&sigma;)</strong>, which measures the typical distance of observations from that center.
+      A Normal distribution is completely defined by two parameters: its <strong>mean (&mu;)</strong>, which sets the center, and its <strong>standard deviation (&sigma;)</strong>, which measures the spread of observations around that center. In standard capability analysis, we treat the process standard deviation as known (estimated from a stable process) and use the Normal curve to predict how much output falls inside or outside specifications.
     </p>
     <p>
-      Because every Normal curve has the exact same symmetric shape, the percentage of observations falling within any number of standard deviations from the mean is always the same—known as the <strong>Empirical Rule (68&ndash;95&ndash;99.7%)</strong>:
+      Because every Normal curve shares the same symmetric bell shape, the fraction of output falling within any number of standard deviations of the mean is fixed—summarized by the <strong>Empirical Rule (68&ndash;95&ndash;99.7%)</strong>:
     </p>
 
     <div class="diagram-box">
-      <svg viewBox="0 0 720 220" width="100%" style="max-width:680px;height:auto;" role="img" aria-label="Normal distribution bell curve showing 68, 95, and 99.7 percent intervals">
+      <svg viewBox="0 0 720 224" width="100%" style="max-width:680px;height:auto;" role="img" aria-label="Normal distribution bell curve showing 68, 95, and 99.7 percent intervals">
         <!-- Shaded 3 sigma -->
         <path d="M 60 175 C 120 174, 150 160, 190 118 C 235 72, 285 24, 360 24 C 435 24, 485 72, 530 118 C 570 160, 600 174, 660 175 Z" fill="rgba(212,146,74,0.18)" />
         <!-- Shaded 2 sigma -->
@@ -442,11 +436,11 @@
           <text x="360" y="130" font-size="10.5" fill="#365236">(&plusmn;1&sigma;)</text>
           <text x="210" y="156" font-size="11" fill="#8b5e2a">13.6%</text>
           <text x="510" y="156" font-size="11" fill="#8b5e2a">13.6%</text>
-          <text x="115" y="168" font-size="10.5" fill="#c8673a">2.1%</text>
-          <text x="605" y="168" font-size="10.5" fill="#c8673a">2.1%</text>
+          <text x="115" y="150" font-size="10.5" fill="#c8673a">2.1%</text>
+          <text x="605" y="150" font-size="10.5" fill="#c8673a">2.1%</text>
         </g>
-        <text x="360" y="213" font-family="Montserrat, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#7a6a52" text-anchor="middle">
-          &plusmn;2&sigma; = 95.45% &nbsp;&bull;&nbsp; &plusmn;3&sigma; = 99.73% (only 0.27% or 2,700 PPM outside &plusmn;3&sigma;)
+        <text x="360" y="216" font-family="Montserrat, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#7a6a52" text-anchor="middle">
+          &plusmn;2&sigma; = 95.45% &nbsp;&bull;&nbsp; &plusmn;3&sigma; = 99.73% (0.27% or 2,700 PPM outside &plusmn;3&sigma;)
         </text>
       </svg>
       <div class="diagram-caption">
@@ -454,161 +448,191 @@
       </div>
     </div>
 
-    <p>
-      Notice how directly this connects to SPC and Capability:
-    </p>
     <ul>
-      <li><strong>Control Charts (&plusmn;3&sigma;):</strong> Under normal common-cause variation, 99.73% of subgroup means fall inside the control limits. Only about 3 in 1,000 subgroups fall outside by pure chance—which is why a point beyond &plusmn;3&sigma; (Rule 1) is a strong signal of a special cause.</li>
-      <li><strong>Capability (Cp = 1.00 vs. 1.33):</strong> When a centered normal process has <strong>Cp = 1.00</strong>, LSL and USL sit at <strong>&plusmn;3&sigma;</strong> (~2,700 PPM out of spec). When <strong>Cp = 1.33</strong>, LSL and USL sit at <strong>&plusmn;4&sigma;</strong> (~63 PPM out of spec).</li>
+      <li><strong>Control Charts (&plusmn;3&sigma;):</strong> Under normal common-cause variation, 99.73% of subgroup means fall inside the control limits. Only about 2.7 in 1,000 subgroups fall outside by chance—which is why a point beyond &plusmn;3&sigma; (Rule 1) signals a special cause.</li>
+      <li><strong>Capability (Cp = 1.00 vs. 1.33):</strong> A centered normal process with <strong>Cp = 1.00</strong> places LSL and USL at <strong>&plusmn;3&sigma;</strong> (~2,700 PPM out of spec). At <strong>Cp = 1.33</strong>, LSL and USL sit at <strong>&plusmn;4&sigma;</strong> (~63 PPM out of spec).</li>
     </ul>
   </section>
 
-  <!-- SECTION 2: Z-SCORES -->
+  <!-- PART 2: EXPANDED Z-SCORES & PROBABILITY -->
   <section class="card">
     <span class="kicker">Part 2 &bull; Standardizing Measurements</span>
     <h2>Turning Any Measurement Into a Probability: Z-Scores</h2>
     <p>
-      In practice, one process is measured in millimeters, another in PSI, and another in minutes. To calculate probability from a Normal curve without needing a separate chart for every unit of measure, we convert raw values into a <strong>Z-score</strong>:
+      In practice, every process has its own units—millimeters, PSI, grams, or seconds. To find probabilities from a Normal curve without needing a separate table for every unit of measure, we standardize any value <em>x</em> into a <strong>Z-score</strong>:
     </p>
     <div class="formula-box">
       Z = (x &minus; &mu;) / &sigma;
     </div>
     <p>
-      A Z-score simply answers one question: <strong>"How many standard deviations is this value away from the mean?"</strong>
+      A Z-score answers one simple question: <strong>"How many standard deviations is this value away from the mean?"</strong>
     </p>
-    <div class="two-col">
-      <div class="info-panel">
-        <strong>Example: Simulator Baseline (Cp = 1.33)</strong>
-        With Mean = <code>10.00</code>, &sigma; = <code>1.00</code>, and USL = <code>14.00</code>:<br />
-        <code>Z = (14.00 &minus; 10.00) / 1.00 = +4.00</code>.<br />
-        The area in the upper tail beyond Z = +4.00 is <strong>0.00317%</strong> (~31.7 PPM on the upper side, ~63.3 PPM total for both tails).
-      </div>
-      <div class="info-panel">
-        <strong>Connection to Cpk</strong>
-        Notice that <code>Cpk = Z_min / 3</code>!<br />
-        So if <code>Cpk = 1.00</code>, the nearest spec limit is <strong>3.00&sigma;</strong> away. If <code>Cpk = 1.33</code>, it is <strong>4.00&sigma;</strong> away. If <code>Cpk = 0.67</code>, it is only <strong>2.00&sigma;</strong> away (~2.28% defects on that side!).
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 3: STUDENT'S T-DISTRIBUTION -->
-  <section class="card">
-    <span class="kicker">Part 3 &bull; Estimating From a Sample</span>
-    <h2>Why the t-Value Matters When You Don't Know &sigma;</h2>
-    <p>
-      The Z-score formula assumes you know the <strong>true population standard deviation (&sigma;)</strong>. On the shop floor, you almost never know the true &sigma;—you only have a finite sample of <em>n</em> parts and must calculate the <strong>sample standard deviation (s)</strong>.
-    </p>
-    <p>
-      Because <em>s</em> is itself an estimate that bounces around from sample to sample (especially when <em>n</em> is small), using Z introduces extra risk of underestimating tail probabilities. In 1908, William Sealy Gosset (writing as "Student" while working at the Guinness brewery) solved this with the <strong>t-value</strong> and <strong>Student's t-distribution</strong>:
-    </p>
-    <div class="formula-box">
-      t = (x&#773; &minus; &mu;) / (s / &radic;n) &nbsp;&nbsp;with Degrees of Freedom:&nbsp;&nbsp; df = n &minus; 1
-    </div>
     <ul>
-      <li><strong>Heavier Tails for Small Samples:</strong> When <em>n</em> is small (like a single subgroup of <em>n = 5</em>, so <code>df = 4</code>), the t-distribution is flatter in the center and has <strong>wider, heavier tails</strong> than the Normal Z-curve. That extra tail area accounts for our uncertainty in estimating <em>s</em>.</li>
-      <li><strong>Converges to Normal as n Grows:</strong> As sample size increases (<code>n = 30</code>, <code>n = 100</code>, ...), our estimate <em>s</em> becomes much more reliable, and the t-curve gradually narrows until it becomes virtually indistinguishable from the Normal Z-curve.</li>
+      <li><strong>Positive Z:</strong> The value sits <em>above</em> the mean (e.g., <code>Z = +2.50</code> means 2.5 standard deviations above &mu;).</li>
+      <li><strong>Negative Z:</strong> The value sits <em>below</em> the mean (e.g., <code>Z = &minus;1.50</code> means 1.5 standard deviations below &mu;).</li>
+      <li><strong>Zero (Z = 0):</strong> The value sits right on the mean (&mu;), with 50% of the distribution below it and 50% above it.</li>
     </ul>
 
+    <h3>Using Z-Scores to Calculate Out-of-Spec Probability</h3>
+    <p>
+      For a bilateral tolerance (both LSL and USL), we calculate two Z-scores—one for each specification limit—and look up the tail area beyond each limit on the Standard Normal curve:
+    </p>
+    <div class="formula-box">
+      Z_upper = (USL &minus; &mu;) / &sigma; &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Z_lower = (&mu; &minus; LSL) / &sigma; &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; Cpk = min(Z_upper, Z_lower) / 3
+    </div>
+
+    <div class="two-col">
+      <div class="info-panel">
+        <strong class="panel-hd">Example 1: Centered Process (Simulator Baseline)</strong>
+        Suppose <code>&mu; = 10.00</code>, <code>&sigma; = 1.00</code>, <code>LSL = 6.00</code>, <code>USL = 14.00</code>.<br />
+        &bull; <code>Z_upper = (14.00 &minus; 10.00) / 1.00 = 4.00</code> &rarr; 31.7 PPM above USL<br />
+        &bull; <code>Z_lower = (10.00 &minus; 6.00) / 1.00 = 4.00</code> &rarr; 31.7 PPM below LSL<br />
+        &bull; <strong>Total Expected Defects:</strong> <strong>63.3 PPM</strong> (99.9937% yield) &bull; <strong>Cpk = 4.00 / 3 = 1.33</strong>
+      </div>
+      <div class="info-panel">
+        <strong class="panel-hd">Example 2: Same Spread, Shifted Mean (+1.5&sigma;)</strong>
+        Now shift <code>&mu; = 11.50</code> (same <code>&sigma; = 1.00</code>, <code>LSL = 6.00</code>, <code>USL = 14.00</code>):<br />
+        &bull; <code>Z_upper = (14.00 &minus; 11.50) / 1.00 = 2.50</code> &rarr; 6,210 PPM above USL<br />
+        &bull; <code>Z_lower = (11.50 &minus; 6.00) / 1.00 = 5.50</code> &rarr; ~0.02 PPM below LSL<br />
+        &bull; <strong>Total Expected Defects:</strong> <strong>6,210 PPM</strong> (0.62%) &bull; <strong>Cpk = 2.50 / 3 = 0.83</strong>
+      </div>
+    </div>
+
+    <h3>Z-Score to Capability &amp; Defect Rate (PPM) Reference Table</h3>
+    <p>
+      Notice how steep the Normal tail is: gaining just <strong>+1.0 in Z-score</strong> (or +0.33 in Cpk) cuts expected defects by an order of magnitude or more:
+    </p>
     <table class="ref-table">
       <thead>
         <tr>
-          <th>Sample Size (n)</th>
-          <th>Degrees of Freedom (df = n &minus; 1)</th>
-          <th>95% Critical t-Value (two-tailed)</th>
-          <th>Two-Tail Probability Beyond &plusmn;2.00</th>
-          <th>Practical Takeaway</th>
+          <th>Z-Score (Distance to Spec)</th>
+          <th>Equivalent Cpk (Z / 3)</th>
+          <th>One-Sided Tail %</th>
+          <th>One-Sided PPM</th>
+          <th>Two-Sided PPM (Centered)</th>
+          <th>Centered Yield %</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>5</strong></td>
-          <td>4</td>
-          <td><strong>2.776</strong></td>
-          <td>11.61% (vs. 4.55% Normal)</td>
-          <td>Very wide tails—5 parts alone give rough uncertainty</td>
+          <td><strong>1.00</strong></td>
+          <td>0.33</td>
+          <td>15.87%</td>
+          <td>158,655</td>
+          <td>317,311</td>
+          <td>68.27%</td>
         </tr>
         <tr>
-          <td><strong>10</strong></td>
-          <td>9</td>
-          <td><strong>2.262</strong></td>
-          <td>7.66%</td>
-          <td>Still noticeably wider than Normal Z</td>
+          <td><strong>2.00</strong></td>
+          <td>0.67</td>
+          <td>2.275%</td>
+          <td>22,750</td>
+          <td>45,500</td>
+          <td>95.45%</td>
         </tr>
         <tr>
-          <td><strong>20</strong></td>
-          <td>19</td>
-          <td><strong>2.093</strong></td>
-          <td>6.00%</td>
-          <td>Closing in on Normal, moderate tail adjustment</td>
+          <td><strong>3.00</strong></td>
+          <td><strong>1.00</strong></td>
+          <td>0.135%</td>
+          <td>1,350</td>
+          <td>2,700</td>
+          <td>99.73%</td>
         </tr>
         <tr>
-          <td><strong>30</strong></td>
-          <td>29</td>
-          <td><strong>2.045</strong></td>
-          <td>5.49%</td>
-          <td>Classic rule-of-thumb threshold for moderate samples</td>
+          <td><strong>3.50</strong></td>
+          <td>1.17</td>
+          <td>0.0233%</td>
+          <td>233</td>
+          <td>465</td>
+          <td>99.953%</td>
         </tr>
         <tr>
-          <td><strong>100</strong></td>
-          <td>99</td>
-          <td><strong>1.984</strong></td>
-          <td>4.82%</td>
-          <td>Matches our 20 &times; 5 simulator study; very close to Z</td>
+          <td><strong>4.00</strong></td>
+          <td><strong>1.33</strong></td>
+          <td>0.00317%</td>
+          <td>31.7</td>
+          <td><strong>63.3</strong></td>
+          <td>99.9937%</td>
         </tr>
         <tr>
-          <td><strong>&infin; (Normal Z)</strong></td>
-          <td>&infin;</td>
-          <td><strong>1.960</strong></td>
-          <td>4.55%</td>
-          <td>True population &sigma; known</td>
+          <td><strong>4.50</strong></td>
+          <td>1.50</td>
+          <td>0.00034%</td>
+          <td>3.4</td>
+          <td>6.8</td>
+          <td>99.9993%</td>
+        </tr>
+        <tr>
+          <td><strong>5.00</strong></td>
+          <td><strong>1.67</strong></td>
+          <td>0.000029%</td>
+          <td>0.29</td>
+          <td>0.57</td>
+          <td>99.99994%</td>
+        </tr>
+        <tr>
+          <td><strong>6.00</strong></td>
+          <td><strong>2.00</strong></td>
+          <td>&lt; 0.000001%</td>
+          <td>0.001</td>
+          <td>0.002</td>
+          <td>99.9999998%</td>
         </tr>
       </tbody>
     </table>
 
-    <!-- INTERACTIVE Z vs t EXPLORER -->
+    <!-- INTERACTIVE Z-SCORE & TAIL PROBABILITY EXPLORER -->
     <div class="explorer-box">
-      <h3 style="margin-top:0;color:#8b5e2a;">Interactive Explorer: Normal (Z) vs. Student's t-Distribution</h3>
+      <h3 style="margin-top:0;color:#8b5e2a;">Interactive Z-Score &amp; Normal Probability Explorer</h3>
       <p style="font-size:12.5px;color:#7a6a52;margin-bottom:12px;">
-        Drag <strong>Sample Size (n)</strong> from 3 to 100 and watch the Terra Cotta <strong>t-curve</strong> tighten toward the Sage Green <strong>Normal (Z)</strong> curve, while the tail probability beyond your threshold shrinks.
+        Move <strong>Process Mean (&mu;)</strong> and <strong>Std Dev (&sigma;)</strong> against fixed specs (<code>LSL = 6.00</code>, <code>USL = 14.00</code>) to see how Z-scores immediately drive shaded tail areas, Cpk, and expected PPM.
       </p>
 
       <div class="explorer-controls">
         <div class="ctrl-group">
-          <label for="slN">Sample Size (n) <span class="ctrl-val" id="outN">n = 5 (df = 4)</span></label>
-          <input type="range" id="slN" min="3" max="100" step="1" value="5" />
+          <label for="slMean">Process Mean (&mu;) <span class="ctrl-val" id="outMean">10.00</span></label>
+          <input type="range" id="slMean" min="6.5" max="13.5" step="0.1" value="10.0" />
         </div>
         <div class="ctrl-group">
-          <label for="slVal">Threshold Value (|z| or |t|) <span class="ctrl-val" id="outVal">2.00</span></label>
-          <input type="range" id="slVal" min="0.5" max="3.5" step="0.05" value="2.00" />
+          <label for="slSigma">Process Std Dev (&sigma;) <span class="ctrl-val" id="outSigma">1.00</span></label>
+          <input type="range" id="slSigma" min="0.5" max="2.5" step="0.05" value="1.00" />
         </div>
       </div>
 
       <div class="explorer-stats">
-        <div class="e-stat z-stat">
-          <div class="lbl">Normal Z Two-Tail %</div>
-          <div class="num" id="statZProb">4.55%</div>
+        <div class="e-stat">
+          <div class="lbl">Z Lower</div>
+          <div class="num" id="statZL">4.00</div>
         </div>
-        <div class="e-stat t-stat">
-          <div class="lbl">Student's t Two-Tail %</div>
-          <div class="num" id="statTProb">11.61%</div>
+        <div class="e-stat">
+          <div class="lbl">Z Upper</div>
+          <div class="num" id="statZU">4.00</div>
         </div>
-        <div class="e-stat z-stat">
-          <div class="lbl">Normal 95% Critical Z</div>
-          <div class="num">1.960</div>
+        <div class="e-stat" id="boxCp">
+          <div class="lbl">Cp</div>
+          <div class="num" id="statCp">1.33</div>
         </div>
-        <div class="e-stat t-stat">
-          <div class="lbl">Student's t 95% Critical</div>
-          <div class="num" id="statTCrit">2.776</div>
+        <div class="e-stat" id="boxCpk">
+          <div class="lbl">Cpk (Z_min/3)</div>
+          <div class="num" id="statCpk">1.33</div>
+        </div>
+        <div class="e-stat">
+          <div class="lbl">Expected Yield</div>
+          <div class="num" id="statYield">99.99%</div>
+        </div>
+        <div class="e-stat" id="boxPPM">
+          <div class="lbl">Expected PPM</div>
+          <div class="num" id="statPPM">63</div>
         </div>
       </div>
 
       <div class="canvas-holder">
-        <canvas id="ztCanvas"></canvas>
+        <canvas id="zCanvas"></canvas>
       </div>
     </div>
 
     <div class="callout-note">
-      <strong>How This Connects Back to the Simulator:</strong> In the Process Capability Simulator, we use <strong>N = 100</strong> total measurements (20 subgroups of 5) so sample estimates are reasonably tight, yet clicking <em>New Random Sample</em> still shows natural wobble. If you instead tried to estimate capability from only 5 or 10 parts, the wider t-distribution tails show why your confidence interval around the mean and capability would be dramatically wider.
+      <strong>Connecting Back to the Simulator:</strong> Every time you see <strong>Cpk</strong> or <strong>Ppk</strong> in the simulator, it is directly tied to the smaller of <code>Z_lower</code> and <code>Z_upper</code> divided by 3. And on the <strong>Normality Plot</strong>, the vertical percentile axis is literally a Z-score scale—which is why Normal data plots along a straight line and skewed or sorted data curves away from it!
     </div>
   </section>
 </div>
@@ -616,6 +640,9 @@
 <script>
 (function () {
   "use strict";
+
+  const LSL = 6.0;
+  const USL = 14.0;
 
   function erf(x) {
     const sign = x < 0 ? -1 : 1;
@@ -625,171 +652,167 @@
     return sign * y;
   }
 
-  function normPDF(x) {
-    return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+  function normCDF(z) {
+    return 0.5 * (1 + erf(z / Math.SQRT2));
   }
 
-  function normTwoTail(z) {
-    return 1 - erf(Math.abs(z) / Math.SQRT2);
+  function normPDF(x, mu, sd) {
+    const z = (x - mu) / sd;
+    return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
   }
 
-  // Lanczos log-gamma approximation for exact Student's t PDF
-  function logGamma(z) {
-    const p = [
-      676.5203681218851, -1259.1392167224028, 771.32342877765313,
-      -176.61502916214059, 12.507343278686905, -0.13857109526572012,
-      9.9843695780195716e-6, 1.5056327351493116e-7
-    ];
-    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
-    z -= 1;
-    let x = 0.99999999999980993;
-    for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
-    const t = z + p.length - 0.5;
-    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  function fmtPPM(ppm) {
+    if (ppm >= 1000) return Math.round(ppm).toLocaleString();
+    if (ppm >= 10) return ppm.toFixed(0);
+    if (ppm >= 0.1) return ppm.toFixed(1);
+    return "< 0.1";
   }
 
-  function tPDF(x, df) {
-    const logC = logGamma((df + 1) / 2) - logGamma(df / 2) - 0.5 * Math.log(df * Math.PI);
-    return Math.exp(logC - ((df + 1) / 2) * Math.log(1 + (x * x) / df));
-  }
-
-  // Accurate Simpson numerical integration of tPDF from 0 to |t|
-  function tTwoTail(tVal, df) {
-    const a = 0, b = Math.abs(tVal);
-    const steps = 160;
-    const h = (b - a) / steps;
-    let sum = tPDF(a, df) + tPDF(b, df);
-    for (let i = 1; i < steps; i++) {
-      sum += (i % 2 === 0 ? 2 : 4) * tPDF(a + i * h, df);
-    }
-    const centerArea = 2 * (sum * h / 3);
-    return Math.max(0, Math.min(1, 1 - centerArea));
-  }
-
-  // Bisection for 95% two-tailed critical t-value
-  function tCrit95(df) {
-    let lo = 1.95, hi = 13.0;
-    for (let i = 0; i < 40; i++) {
-      const mid = (lo + hi) / 2;
-      if (tTwoTail(mid, df) > 0.05) lo = mid;
-      else hi = mid;
-    }
-    return (lo + hi) / 2;
+  function capTone(v) {
+    if (v >= 1.325) return "good";
+    if (v >= 1.0) return "warn";
+    return "bad";
   }
 
   function drawExplorer() {
-    const n = parseInt(document.getElementById("slN").value, 10);
-    const df = n - 1;
-    const thr = parseFloat(document.getElementById("slVal").value);
+    const mu = parseFloat(document.getElementById("slMean").value);
+    const sd = parseFloat(document.getElementById("slSigma").value);
 
-    document.getElementById("outN").textContent = `n = ${n} (df = ${df})`;
-    document.getElementById("outVal").textContent = thr.toFixed(2);
+    document.getElementById("outMean").textContent = mu.toFixed(2);
+    document.getElementById("outSigma").textContent = sd.toFixed(2);
 
-    const zProb = normTwoTail(thr) * 100;
-    const tProb = tTwoTail(thr, df) * 100;
-    const tc = tCrit95(df);
+    const zL = (mu - LSL) / sd;
+    const zU = (USL - mu) / sd;
+    const cp = (USL - LSL) / (6 * sd);
+    const cpk = Math.min(zL, zU) / 3;
 
-    document.getElementById("statZProb").textContent = zProb.toFixed(2) + "%";
-    document.getElementById("statTProb").textContent = tProb.toFixed(2) + "%";
-    document.getElementById("statTCrit").textContent = tc.toFixed(3);
+    const pLow = normCDF((LSL - mu) / sd);
+    const pHigh = 1 - normCDF((USL - mu) / sd);
+    const pOut = Math.max(0, Math.min(1, pLow + pHigh));
+    const yieldPct = (1 - pOut) * 100;
+    const ppm = pOut * 1e6;
 
-    const canvas = document.getElementById("ztCanvas");
+    document.getElementById("statZL").textContent = zL.toFixed(2);
+    document.getElementById("statZU").textContent = zU.toFixed(2);
+    document.getElementById("statCp").textContent = cp.toFixed(2);
+    document.getElementById("statCpk").textContent = cpk.toFixed(2);
+    document.getElementById("statYield").textContent = yieldPct >= 99.995 ? yieldPct.toFixed(4) + "%" : yieldPct.toFixed(2) + "%";
+    document.getElementById("statPPM").textContent = fmtPPM(ppm);
+
+    document.getElementById("boxCp").className = "e-stat " + capTone(cp);
+    document.getElementById("boxCpk").className = "e-stat " + capTone(cpk);
+    document.getElementById("boxPPM").className = "e-stat " + (ppm <= 100 ? "good" : (ppm <= 2700 ? "warn" : "bad"));
+
+    const canvas = document.getElementById("zCanvas");
     const rect = canvas.parentElement.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(260, Math.floor(rect.width));
-    const h = Math.max(160, Math.floor(rect.height));
+    const h = Math.max(170, Math.floor(rect.height));
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    const pad = { top: 20, right: 20, bottom: 28, left: 20 };
+    const pad = { top: 24, right: 20, bottom: 30, left: 20 };
     const pw = w - pad.left - pad.right;
     const ph = h - pad.top - pad.bottom;
-    const xMin = -4.5, xMax = 4.5, yMax = 0.44;
+    const xMin = 2.0, xMax = 18.0;
+    const yMax = Math.max(normPDF(mu, mu, sd), 0.45) * 1.12;
     const toX = x => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
     const toY = y => pad.top + ph - (y / yMax) * ph;
 
-    // Shade t-distribution tails beyond +/- thr
-    ctx.fillStyle = "rgba(216, 68, 38, 0.22)";
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      const startX = side === -1 ? xMin : thr;
-      const endX = side === -1 ? -thr : xMax;
-      ctx.moveTo(toX(startX), toY(0));
-      for (let i = 0; i <= 50; i++) {
-        const xv = startX + (i / 50) * (endX - startX);
-        ctx.lineTo(toX(xv), toY(tPDF(xv, df)));
-      }
-      ctx.lineTo(toX(endX), toY(0));
-      ctx.closePath();
-      ctx.fill();
+    // Shaded in-spec body (Sage Green tint)
+    ctx.fillStyle = "rgba(92, 122, 92, 0.22)";
+    ctx.beginPath();
+    ctx.moveTo(toX(LSL), toY(0));
+    for (let i = 0; i <= 100; i++) {
+      const xv = LSL + (i / 100) * (USL - LSL);
+      ctx.lineTo(toX(xv), toY(normPDF(xv, mu, sd)));
     }
+    ctx.lineTo(toX(USL), toY(0));
+    ctx.closePath();
+    ctx.fill();
 
-    // Baseline & threshold markers
-    ctx.strokeStyle = "#c8b89a";
-    ctx.lineWidth = 1;
+    // Shaded out-of-spec tails (Terra Cotta)
+    ctx.fillStyle = "rgba(216, 68, 38, 0.45)";
+    // Left tail
+    ctx.beginPath();
+    ctx.moveTo(toX(xMin), toY(0));
+    for (let i = 0; i <= 50; i++) {
+      const xv = xMin + (i / 50) * (LSL - xMin);
+      ctx.lineTo(toX(xv), toY(normPDF(xv, mu, sd)));
+    }
+    ctx.lineTo(toX(LSL), toY(0));
+    ctx.closePath();
+    ctx.fill();
+
+    // Right tail
+    ctx.beginPath();
+    ctx.moveTo(toX(USL), toY(0));
+    for (let i = 0; i <= 50; i++) {
+      const xv = USL + (i / 50) * (xMax - USL);
+      ctx.lineTo(toX(xv), toY(normPDF(xv, mu, sd)));
+    }
+    ctx.lineTo(toX(xMax), toY(0));
+    ctx.closePath();
+    ctx.fill();
+
+    // Normal curve outline
+    ctx.strokeStyle = "#2c2416";
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const xv = xMin + (i / 200) * (xMax - xMin);
+      const px = toX(xv), py = toY(normPDF(xv, mu, sd));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Baseline
+    ctx.strokeStyle = "#8b5e2a";
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(pad.left, toY(0));
     ctx.lineTo(pad.left + pw, toY(0));
     ctx.stroke();
 
-    ctx.save();
-    ctx.strokeStyle = "#D84426";
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([4, 3]);
-    [-thr, thr].forEach(xv => {
-      const px = toX(xv);
+    // Vertical lines: LSL, USL, Mean
+    const drawVLine = (val, color, label, dashed) => {
+      const px = toX(val);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      if (dashed) ctx.setLineDash([4, 3]);
       ctx.beginPath();
       ctx.moveTo(px, pad.top);
       ctx.lineTo(px, toY(0));
       ctx.stroke();
-    });
-    ctx.restore();
+      ctx.restore();
 
-    // Normal Z curve (Sage Green)
-    ctx.strokeStyle = "#5c7a5c";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    for (let i = 0; i <= 180; i++) {
-      const xv = xMin + (i / 180) * (xMax - xMin);
-      const px = toX(xv), py = toY(normPDF(xv));
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.font = "900 10.5px Lato, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(label, px, pad.top - 4);
+    };
 
-    // Student's t curve (Terra Cotta)
-    ctx.strokeStyle = "#D84426";
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let i = 0; i <= 180; i++) {
-      const xv = xMin + (i / 180) * (xMax - xMin);
-      const px = toX(xv), py = toY(tPDF(xv, df));
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
+    drawVLine(LSL, "#D84426", "LSL (6.0)", false);
+    drawVLine(USL, "#D84426", "USL (14.0)", false);
+    drawVLine(mu, "#5c7a5c", `μ (${mu.toFixed(1)})`, true);
 
-    // Legend inside canvas top-right
-    ctx.font = "700 11px Montserrat, Arial, sans-serif";
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#5c7a5c";
-    ctx.fillText("— Normal (Z)", pad.left + pw - 4, pad.top + 4);
-    ctx.fillStyle = "#D84426";
-    ctx.fillText(`— Student's t (df=${df})`, pad.left + pw - 4, pad.top + 20);
-
-    // X ticks
+    // X-axis ticks
     ctx.fillStyle = "#7a6a52";
     ctx.font = "600 10.5px Montserrat, Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
-    [-4, -3, -2, -1, 0, 1, 2, 3, 4].forEach(xv => {
-      ctx.fillText(xv === 0 ? "0" : (xv > 0 ? "+" + xv : String(xv)), toX(xv), toY(0) + 6);
-    });
+    for (let xv = 2; xv <= 18; xv += 2) {
+      ctx.fillText(String(xv), toX(xv), toY(0) + 7);
+    }
   }
 
-  document.getElementById("slN").addEventListener("input", drawExplorer);
-  document.getElementById("slVal").addEventListener("input", drawExplorer);
+  document.getElementById("slMean").addEventListener("input", drawExplorer);
+  document.getElementById("slSigma").addEventListener("input", drawExplorer);
   window.addEventListener("resize", drawExplorer);
   drawExplorer();
 })();
