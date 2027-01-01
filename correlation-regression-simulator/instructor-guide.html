@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Instructor Guide — Correlation &amp; Regression Simulator | The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-blue: #3b6998;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--tqbd-bg); color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px; line-height: 1.62;
+  }
+  .guide-wrap { max-width: 1060px; margin: 0 auto; padding: 18px 20px 48px; }
+  .guide-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 16px 20px; margin-bottom: 18px;
+    background: var(--tqbd-surface); border: 1px solid var(--tqbd-border);
+    border-left: 6px solid var(--tqbd-primary); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .badge {
+    display: inline-block; background: var(--tqbd-primary); color: var(--tqbd-bg);
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+  }
+  .guide-title {
+    margin: 0 0 4px; font-family: "Lato", Arial, sans-serif; font-weight: 900; font-size: 25px;
+    line-height: 1.15; color: var(--tqbd-primary);
+  }
+  .guide-title span { color: var(--tqbd-text); border-bottom: 3px solid var(--tqbd-alert); padding-bottom: 1px; }
+  .guide-sub { margin: 0; font-size: 13px; color: var(--tqbd-label); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    appearance: none; text-decoration: none; border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg); color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif; font-size: 12px; font-weight: 600;
+    padding: 7px 13px; border-radius: var(--radius-md); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--tqbd-muted); border-color: var(--tqbd-primary); }
+  .btn-primary { background: var(--tqbd-primary); border-color: var(--tqbd-primary); color: var(--tqbd-bg); }
+  .btn-primary:hover { background: #734d21; border-color: #734d21; }
+
+  .card {
+    background: var(--tqbd-surface); border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg); padding: 18px 22px; margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  h2 {
+    margin: 0 0 10px; font-family: "Lato", Arial, sans-serif; font-weight: 900; font-size: 19px;
+    color: var(--tqbd-primary); border-bottom: 2px solid var(--tqbd-secondary); padding-bottom: 5px;
+  }
+  h3 { margin: 14px 0 6px; font-family: "Lato", Arial, sans-serif; font-size: 15.5px; color: var(--tqbd-text); }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 10px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+
+  .cue-box {
+    background: var(--tqbd-bg); border: 1px solid var(--tqbd-border);
+    border-left: 5px solid var(--tqbd-primary); border-radius: var(--radius-md);
+    padding: 12px 16px; margin: 10px 0;
+  }
+  .cue-box.alert { border-left-color: var(--tqbd-alert); background: #fdf6f0; }
+  .cue-box.accent { border-left-color: var(--tqbd-accent); background: #f4f7f3; }
+  .cue-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--tqbd-primary); margin-bottom: 4px;
+  }
+  .cue-box.alert .cue-title { color: var(--tqbd-alert); }
+  .cue-box.accent .cue-title { color: var(--tqbd-accent); }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px;
+    background: var(--tqbd-bg);
+  }
+  th, td { border: 1px solid var(--tqbd-border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--tqbd-muted); font-weight: 700; }
+
+  .footer {
+    text-align: center; font-size: 12px; color: var(--tqbd-label);
+    margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--tqbd-border);
+  }
+  @media print {
+    .header-actions { display: none; }
+    body { background: #fff; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <header class="guide-header">
+    <div>
+      <div class="badge">Instructor Guide</div>
+      <h1 class="guide-title">Correlation &amp; Regression <span>Teaching Playbook</span></h1>
+      <p class="guide-sub">60-minute facilitation agenda, scripted debrief cues, model-reduction talking points, misconception counter-demos, and statistical verification notes.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="index.html">&larr; Open Simulator</a>
+      <a class="btn" href="learner-guide.html">Learner Guide</a>
+      <button class="btn" onclick="window.print()">Print Guide</button>
+    </div>
+  </header>
+
+  <!-- Section 1 -->
+  <section class="card">
+    <h2>1. Suggested 60-Minute Workshop Agenda</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:14%;">Time</th>
+          <th style="width:25%;">Module</th>
+          <th>Facilitator Focus &amp; Key Aha Moment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0:00 &ndash; 0:15</td>
+          <td><strong>Tab 1: Correlation Lab &amp; Traps</strong></td>
+          <td>Demo Clean Linear &rarr; Range Restriction &rarr; Lurking Variable &rarr; Autocorrelation &rarr; Non-Linear &rarr; Outlier Drag. Key takeaway: <em>"Never trust Pearson&rsquo;s r without plotting the data and checking time order."</em></td>
+        </tr>
+        <tr>
+          <td>0:15 &ndash; 0:30</td>
+          <td><strong>Tab 2: Simple &amp; Polynomial Regression</strong></td>
+          <td>Clarify Independent (<em>X</em>) vs. Dependent (<em>Y</em>) with <strong>Swap X &amp; Y</strong>. Contrast <strong>CI vs. PI</strong> as <em>n</em> grows. Show Degree 1 underfitting vs. Degree 2 fit vs. Degree 6 overfitting + extrapolation explosion.</td>
+        </tr>
+        <tr>
+          <td>0:30 &ndash; 0:45</td>
+          <td><strong>Tab 3: 8-Factor Multiple Regression</strong></td>
+          <td>Walk through multicollinearity (Vibration &harr; Noise), then prune the 8-factor model down to only significant variables using the checkboxes. Run 1 live <strong>Shop-Floor Detective</strong> case as a group.</td>
+        </tr>
+        <tr>
+          <td>0:45 &ndash; 1:00</td>
+          <td><strong>Tab 4: Predictor &amp; Confirmation Lot</strong></td>
+          <td>Send the pruned model to Tab 4, dial in <em>C</em><sub>pu</sub> &ge; 1.33, and run a <strong>20-Part Confirmation Lot</strong>. Then deliberately break the model in Tab 3 and re-run the confirmation lot to show why validation is non-negotiable.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 2 -->
+  <section class="card">
+    <h2>2. Scripted Facilitation Cues &amp; Debrief Questions</h2>
+
+    <div class="cue-box alert">
+      <div class="cue-title">Cue 1 &middot; The Autocorrelation "Gotcha" (Tab 1)</div>
+      <p>Switch to <strong>Autocorrelation</strong> and ask the class: <em>"We have r &gt; 0.85 and p &lt; 0.0001 between Spindle Warm-Up Drift and Tool Wear Flatness. Should we put this straight into a control plan?"</em> Wait for nods&mdash;then point to the red <strong>Durbin-Watson (d &lt; 1.0)</strong> card and the tight diagonal on the <strong>Lag-1 Plot</strong>. Explain that any two unrelated signals drifting steadily over a shift will look correlated unless you randomize run order or analyze first differences.</p>
+    </div>
+
+    <div class="cue-box">
+      <div class="cue-title">Cue 2 &middot; Why Confidence Interval &ne; Prediction Interval (Tab 2)</div>
+      <p>Start at <em>n</em> = 20, then drag <em>n</em> to 150. Ask: <em>"Why did the green band collapse to a thin line while the orange dashed lines barely budged?"</em> Answer: More data makes us very certain about the <strong>average</strong> (CI), but it does not reduce the machine&rsquo;s natural part-to-part scatter (&sigma;), which dictates where the <strong>next individual part</strong> will land (PI). Engineers who confuse CI with PI routinely under-estimate scrap risk.</p>
+    </div>
+
+    <div class="cue-box accent">
+      <div class="cue-title">Cue 3 &middot; Teaching the Value of Model Reduction (Tab 3 Checkboxes)</div>
+      <p>With all 8 variables checked in Tab 3, ask: <em>"Raw R&sup2; is at its highest right now&mdash;why shouldn&rsquo;t we just keep all 8 variables?"</em> Use the checkboxes live to prove four concrete benefits of reducing the model to only significant variables:</p>
+      <ul>
+        <li><strong>Better Adjusted <em>R</em>&sup2; &amp; Lower Prediction Noise:</strong> Uncheck the nonsignificant (<em>p</em> &gt; 0.05) terms one by one and watch Adjusted <em>R</em>&sup2; climb while the equation gets cleaner and Prediction Intervals tighten.</li>
+        <li><strong>Breaking Multicollinearity:</strong> Uncheck <em>Machine Noise Level</em> (VIF &ge; 5) and point out how <em>Machine Vibration</em>&rsquo;s standard error shrinks and its <em>t</em>-statistic jumps. Keeping a correlated symptom hides the real root cause.</li>
+        <li><strong>Preventing Shop-Floor Tampering:</strong> Switch to Tab 4 briefly and point out that every variable left in the model becomes an active knob on the machine setup sheet. Leaving noise variables in the model invites operators to tweak settings that don&rsquo;t actually help.</li>
+        <li><strong>Lower Control-Plan Cost:</strong> Monitoring 3&ndash;4 vital inputs instead of 8 cuts gage/sensor cost, reduces setup time, and keeps SPC charts focused on what moves <em>Y</em>.</li>
+      </ul>
+    </div>
+
+    <div class="cue-box alert">
+      <div class="cue-title">Cue 4 &middot; Closing the Loop with the 20-Part Confirmation Lot (Tab 4)</div>
+      <p>After showing a clean confirmation run with the reduced model, go back to Tab 3, uncheck <em>Machine Vibration</em> (a true driver), return to Tab 4, and click <strong>Run 20-Part Confirmation Lot</strong>. Ask: <em>"Why did our actual parts miss the 95% Prediction Interval?"</em> Reinforce that statistical software can only model the variables you measure and include&mdash;a physical confirmation run on the machine is always the final proof.</p>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section class="card">
+    <h2>3. Common Learner Misconceptions &amp; Live Counter-Demos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:36%;">Common Misconception</th>
+          <th>Live Simulator Counter-Demo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>"<em>r</em> = 0 means X and Y have no relationship."</strong></td>
+          <td>Tab 1 &rarr; <strong>Non-Linear (U-Shape)</strong>: Clear optimal spindle speed at 2000 RPM, yet Pearson&rsquo;s <em>r</em> &approx; 0.00.</td>
+        </tr>
+        <tr>
+          <td><strong>"A tiny <em>p</em>-value proves X causes Y."</strong></td>
+          <td>Tab 1 &rarr; <strong>Lurking Variable</strong> (reveal Coolant Temp) and <strong>Autocorrelation</strong> (Durbin-Watson &lt; 1.0).</td>
+        </tr>
+        <tr>
+          <td><strong>"Higher <em>R</em>&sup2; always means a better model."</strong></td>
+          <td>Tab 2 &rarr; Degree 6 polynomial raises training <em>R</em>&sup2; while <strong>New-Part Holdout Error</strong> spikes and extrapolation blows up.</td>
+        </tr>
+        <tr>
+          <td><strong>"Keeping extra variables in multiple regression doesn&rsquo;t hurt."</strong></td>
+          <td>Tab 3 &rarr; Compare all 8 checked vs. pruned model: VIF inflates standard errors, Adjusted <em>R</em>&sup2; suffers, and Tab 4 setup sheets get cluttered with non-causal knobs.</td>
+        </tr>
+        <tr>
+          <td><strong>"Switching X and Y gives the same regression line."</strong></td>
+          <td>Tab 2 &rarr; Click <strong>Swap X &amp; Y</strong> to show vertical error minimization changes the fitted slope and intercept.</td>
+        </tr>
+        <tr>
+          <td><strong>"The 95% CI shows where 95% of parts will fall."</strong></td>
+          <td>Tab 2 &rarr; Raise <em>n</em> to 150 and compare the razor-thin green CI band against the wide dashed orange PI band.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Section 4 -->
+  <section class="card">
+    <h2>4. Statistical Engine &amp; Software Verification Notes</h2>
+    <ul>
+      <li><strong>Exact OLS Matrix Solver:</strong> Every regression (Tabs 1, 2, 3, and 4) solves (<em>X</em><sup>T</sup><em>X</em>)<sup>&minus;1</sup><em>X</em><sup>T</sup><em>Y</em> directly in the currently displayed unit system (Metric or Inches), with exact <em>t</em>-distribution and <em>F</em>-distribution <em>p</em>-values, exact VIFs (computed by regressing each active <em>X</em><sub>j</sub> on all other active predictors), and exact leverage-adjusted CI/PI bands.</li>
+      <li><strong>Why Tab 3 Stays Linear:</strong> Limiting the 8-factor lab to linear main effects lets learners master parsimony, VIF, <em>p</em>-value pruning, and practical machine control before moving on to quadratic Response Surface Methodology (RSM) and Designed Experiments (DOE).</li>
+      <li><strong>Minitab / JMP / Excel Cross-Check:</strong> Click <strong>Export CSV</strong> on Tab 1, 2, or 3 and run the same regression in Minitab, JMP, R, or Excel&rsquo;s Data Analysis ToolPak. Coefficients, standard errors, <em>t</em>-stats, <em>p</em>-values, Adjusted <em>R</em>&sup2;, and VIFs will match identically.</li>
+    </ul>
+  </section>
+
+  <footer class="footer">
+    The Quality Breakdown &mdash; Correlation &amp; Regression Simulator Instructor Guide &bull; Built for Six Sigma Green Belt, Black Belt &amp; Quality Engineering instruction
+  </footer>
+</div>
+</body>
+</html>
