@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Learner Guide — Correlation &amp; Regression Simulator | The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-blue: #3b6998;
+    --tqbd-border: #c8b89a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--tqbd-bg); color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 14px; line-height: 1.62;
+  }
+  .guide-wrap { max-width: 1020px; margin: 0 auto; padding: 18px 20px 48px; }
+  .guide-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 16px 20px; margin-bottom: 18px;
+    background: var(--tqbd-surface); border: 1px solid var(--tqbd-border);
+    border-left: 6px solid var(--tqbd-accent); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .badge {
+    display: inline-block; background: var(--tqbd-accent); color: var(--tqbd-bg);
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+  }
+  .guide-title {
+    margin: 0 0 4px; font-family: "Lato", Arial, sans-serif; font-weight: 900; font-size: 25px;
+    line-height: 1.15; color: var(--tqbd-primary);
+  }
+  .guide-title span { color: var(--tqbd-text); border-bottom: 3px solid var(--tqbd-accent); padding-bottom: 1px; }
+  .guide-sub { margin: 0; font-size: 13px; color: var(--tqbd-label); }
+  .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    appearance: none; text-decoration: none; border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg); color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif; font-size: 12px; font-weight: 600;
+    padding: 7px 13px; border-radius: var(--radius-md); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--tqbd-muted); border-color: var(--tqbd-primary); }
+  .btn-accent { background: var(--tqbd-accent); border-color: var(--tqbd-accent); color: var(--tqbd-bg); }
+  .btn-accent:hover { background: #4b654b; border-color: #4b654b; }
+
+  .card {
+    background: var(--tqbd-surface); border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg); padding: 18px 22px; margin-bottom: 16px;
+    box-shadow: var(--shadow-card);
+  }
+  h2 {
+    margin: 0 0 10px; font-family: "Lato", Arial, sans-serif; font-weight: 900; font-size: 19px;
+    color: var(--tqbd-primary); border-bottom: 2px solid var(--tqbd-secondary); padding-bottom: 5px;
+  }
+  h3 { margin: 14px 0 6px; font-family: "Lato", Arial, sans-serif; font-size: 15.5px; color: var(--tqbd-text); }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 10px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+
+  .lab-box {
+    background: var(--tqbd-bg); border: 1px solid var(--tqbd-border);
+    border-left: 5px solid var(--tqbd-accent); border-radius: var(--radius-md);
+    padding: 13px 16px; margin: 12px 0;
+  }
+  .lab-box.warn { border-left-color: var(--tqbd-alert); }
+  .lab-box.info { border-left-color: var(--tqbd-blue); }
+  .lab-tag {
+    display: inline-block; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--tqbd-accent); margin-bottom: 4px;
+  }
+  .lab-box.warn .lab-tag { color: var(--tqbd-alert); }
+  .lab-box.info .lab-tag { color: var(--tqbd-blue); }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px;
+    background: var(--tqbd-bg);
+  }
+  th, td { border: 1px solid var(--tqbd-border); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--tqbd-muted); font-weight: 700; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+  .mini-card {
+    background: var(--tqbd-bg); border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md); padding: 11px 14px;
+  }
+
+  .footer {
+    text-align: center; font-size: 12px; color: var(--tqbd-label);
+    margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--tqbd-border);
+  }
+  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+  @media print {
+    .header-actions { display: none; }
+    body { background: #fff; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <header class="guide-header">
+    <div>
+      <div class="badge">Learner Guide</div>
+      <h1 class="guide-title">Correlation &amp; Regression <span>Interactive Lab</span></h1>
+      <p class="guide-sub">Self-paced shop-floor exercises covering correlation traps, simple &amp; polynomial regression, 8-factor model reduction, and machine setup prediction.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-accent" href="index.html">&larr; Open Simulator</a>
+      <a class="btn" href="instructor-guide.html">Instructor Guide</a>
+      <button class="btn" onclick="window.print()">Print Guide</button>
+    </div>
+  </header>
+
+  <!-- Section 1 -->
+  <section class="card">
+    <h2>1. Core Concepts &amp; Quick-Reference Decision Table</h2>
+    <p>Quality engineers use <strong>correlation</strong> to screen whether two variables move together, and <strong>regression</strong> to build a mathematical transfer function <em>Y = f(X)</em> that predicts and controls a quality output.</p>
+
+    <div class="two-col">
+      <div class="mini-card">
+        <strong style="color:var(--tqbd-primary);">Independent (X) vs. Dependent (Y)</strong>
+        <p style="margin:6px 0 0;"><strong>Independent (X):</strong> The machine input, setting, or condition (e.g., feed rate, spindle speed, insert life, vibration).<br/>
+        <strong>Dependent (Y):</strong> The part quality outcome you want to predict or improve (e.g., bearing flatness, concentricity, surface finish).</p>
+      </div>
+      <div class="mini-card">
+        <strong style="color:var(--tqbd-alert);">Correlation &ne; Causation</strong>
+        <p style="margin:6px 0 0;">Correlation is symmetric (<em>r</em><sub>XY</sub> = <em>r</em><sub>YX</sub>) and only measures <em>linear co-movement</em>. Two variables can correlate strongly due to a hidden third factor (confounding) or shared time drift (autocorrelation) without one causing the other.</p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Healthy / Strong</th>
+          <th>Watch / Marginal</th>
+          <th>Action Needed / Red Flag</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pearson&rsquo;s <em>r</em></strong></td>
+          <td>|<em>r</em>| &ge; 0.70 (strong linear link)</td>
+          <td>0.40 &ndash; 0.69 (moderate)</td>
+          <td>|<em>r</em>| &lt; 0.40 (weak&mdash;but always plot to check for curves!)</td>
+        </tr>
+        <tr>
+          <td><strong><em>R</em>&sup2; vs. Adjusted <em>R</em>&sup2;</strong></td>
+          <td>High and close together</td>
+          <td>Gap widening as terms are added</td>
+          <td>Adjusted <em>R</em>&sup2; drops when adding terms (noise / overfitting)</td>
+        </tr>
+        <tr>
+          <td><strong>Predictor <em>p</em>-Value</strong></td>
+          <td><em>p</em> &lt; 0.05 (statistically significant)</td>
+          <td>0.05 &ndash; 0.10 (borderline)</td>
+          <td><em>p</em> &gt; 0.05 (candidate to remove from model)</td>
+        </tr>
+        <tr>
+          <td><strong>Durbin-Watson (<em>d</em>)</strong></td>
+          <td>1.65 &ndash; 2.35 (independent rows)</td>
+          <td>1.40 &ndash; 1.64 (mild drift)</td>
+          <td>&lt; 1.40 (strong positive autocorrelation / time drift!)</td>
+        </tr>
+        <tr>
+          <td><strong>VIF (Multicollinearity)</strong></td>
+          <td>&lt; 5.0 (independent predictors)</td>
+          <td>5.0 &ndash; 9.9 (moderate overlap)</td>
+          <td>&ge; 10.0 (severe multicollinearity&mdash;drop redundant symptom)</td>
+        </tr>
+        <tr>
+          <td><strong>Predicted Capability (<em>C</em><sub>pu</sub>)</strong></td>
+          <td>&ge; 1.33 (capable setup)</td>
+          <td>1.00 &ndash; 1.32 (marginal)</td>
+          <td>&lt; 1.00 (high out-of-spec / scrap risk)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:var(--tqbd-label);margin:4px 0 0;">Tip: Use the <strong>Metric / Inches</strong> toggle in the top right of the simulator at any time to work in your shop&rsquo;s preferred unit system.</p>
+  </section>
+
+  <!-- Section 2 -->
+  <section class="card">
+    <h2>2. Lab 1: Correlation &amp; Its 5 Traps (Tab 1)</h2>
+
+    <div class="lab-box">
+      <div class="lab-tag">Exercise 1A &middot; Range Restriction &amp; Small Sample Noise</div>
+      <ol>
+        <li>Select <strong>Clean Linear</strong> with True Strength <em>r</em> = 0.80 and Sample Size <em>n</em> = 60. Note the observed <em>r</em> and <em>R</em>&sup2;.</li>
+        <li>Drag <strong>X-Range Window (Range Restriction)</strong> down from 100% to <strong>35%</strong>. Watch how analyzing only a narrow slice of "in-spec" parts makes a strong real-world relationship appear weak or invisible.</li>
+        <li>Restore the window to 100%, set <strong>True Strength (r) = 0.00</strong>, drop <strong>Sample Size (n) = 15</strong>, and click <strong>New Sample</strong> five times. Notice how small samples can occasionally produce <em>r</em> = 0.45+ purely by random chance!</li>
+      </ol>
+    </div>
+
+    <div class="lab-box warn">
+      <div class="lab-tag">Exercise 1B &middot; Lurking Variables &amp; Autocorrelation</div>
+      <ol>
+        <li>Click <strong>Lurking Variable</strong>. Before checking any box, record Pearson&rsquo;s <em>r</em> and <em>p</em>-value between <em>Shop Ambient Temp</em> and <em>Bearing Flatness</em>. Would installing bigger shop air-conditioning fix bearing flatness?</li>
+        <li>Now check <strong>Reveal Lurking Variable (Coolant Temp Regime)</strong>. Look at the flat trendline inside each colored group: ambient temp has <em>zero</em> causal effect once coolant temperature is held constant.</li>
+        <li>Click <strong>Autocorrelation</strong>. Look at the red <strong>Durbin-Watson (d)</strong> card and the tight diagonal on the <strong>Lag-1 Plot</strong>. Two independent processes that both drift over time create a high fake <em>r</em> and tiny <em>p</em>-value.</li>
+      </ol>
+    </div>
+
+    <div class="lab-box info">
+      <div class="lab-tag">Exercise 1C &middot; Non-Linearity &amp; Outlier Leverage</div>
+      <ol>
+        <li>Click <strong>Non-Linear (U-Shape)</strong>. Visually there is an obvious optimal spindle speed (~2000 RPM), yet Pearson&rsquo;s <em>r</em> is near zero because <em>r</em> only measures straight-line relationships.</li>
+        <li>Click <strong>Outlier Leverage</strong>. Grab the large <strong>red outlier dot</strong> and drag it from the top-right corner to the bottom-right corner, then into the center of the cloud. Watch a single bad data point flip <em>r</em> from strongly positive to strongly negative to zero.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section class="card">
+    <h2>3. Lab 2: Simple &amp; Polynomial Regression (Tab 2)</h2>
+
+    <div class="lab-box">
+      <div class="lab-tag">Exercise 2A &middot; Directionality &amp; Confidence vs. Prediction Intervals</div>
+      <ol>
+        <li>Select <strong>Feed Rate &rarr; Sealing Surface Finish (Ra)</strong> with Degree = 1. Ensure both <strong>Confidence Interval (CI)</strong> and <strong>Prediction Interval (PI)</strong> are checked.</li>
+        <li>Slowly drag <strong>Sample Size (n)</strong> from 20 up to 150. Notice that the shaded green <strong>CI</strong> (uncertainty in the <em>process average</em>) shrinks dramatically, while the dashed orange <strong>PI</strong> (where the <em>next individual part</em> lands) stays wide because individual parts still have natural process noise (&sigma;).</li>
+        <li>Click <strong>Swap X &amp; Y</strong>. Notice the equation changes because regression minimizes vertical error in <em>Y</em>&mdash;proving why you must clearly define which variable is independent (<em>X</em>) and which is dependent (<em>Y</em>). Click again to swap back.</li>
+      </ol>
+    </div>
+
+    <div class="lab-box warn">
+      <div class="lab-tag">Exercise 2B &middot; Underfitting, Overfitting &amp; Extrapolation</div>
+      <ol>
+        <li>Select <strong>Spindle Speed &rarr; Surface Finish (Sweet-Spot Curve)</strong> and set <strong>Fitted Polynomial Degree = 1</strong>. Look at the U-shaped arc in <strong>Residuals vs. Fitted</strong>&mdash;a classic signal of missed curvature.</li>
+        <li>Increase Degree to <strong>2 (Quadratic)</strong>. Watch <strong>Adjusted R&sup2;</strong> jump and the residual plot flatten into a random cloud.</li>
+        <li>Now push Degree to <strong>6 (Wild Overfit)</strong> and check <strong>Show Extrapolation Danger Zone (+30% X)</strong>. Notice that training <em>R</em>&sup2; creeps higher, but <strong>New-Part Error (Holdout)</strong> gets worse and the curve rockets off the chart outside the sampled range!</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Section 4 -->
+  <section class="card">
+    <h2>4. Lab 3: Multiple Regression &amp; The Value of Model Reduction (Tab 3)</h2>
+
+    <h3>Why Reduce a Model to Only Significant Variables?</h3>
+    <p>When you collect 8 shop-floor variables, it is tempting to leave all 8 in the regression equation because raw <em>R</em>&sup2; is slightly higher. In practice, <strong>reducing (pruning) the model down to only the significant, independent drivers</strong> is one of the most valuable habits in quality engineering:</p>
+    <ul>
+      <li><strong>Tighter, More Accurate Predictions:</strong> Every irrelevant noise variable consumes degrees of freedom and injects random estimation error into your equation&mdash;widening your Prediction Intervals in Tab 4.</li>
+      <li><strong>Higher Adjusted <em>R</em>&sup2;:</strong> Dropping deadweight variables removes the parsimony penalty and improves Adjusted <em>R</em>&sup2;.</li>
+      <li><strong>Eliminates Multicollinearity Distortion:</strong> Removing redundant symptoms (like <em>Machine Noise Level</em> when <em>Machine Vibration</em> is already measured) drops VIF below 5, stabilizes standard errors, and prevents coefficients from flipping signs.</li>
+      <li><strong>Leaner, Cheaper Shop-Floor Control:</strong> Every variable left in a production model becomes another sensor, gage check, or setup parameter operators must track. Focusing on the <em>vital few</em> prevents operators from wasting time adjusting non-causal knobs (tampering).</li>
+    </ul>
+
+    <div class="lab-box">
+      <div class="lab-tag">Exercise 3A &middot; Before &amp; After Model Reduction (Sandbox Mode)</div>
+      <ol>
+        <li>Stay in <strong>Sandbox Mode</strong> with <strong>Bearing Race Flatness</strong> selected and <strong>All 8</strong> variables checked. Record <strong>R&sup2;</strong>, <strong>Adjusted R&sup2;</strong>, <strong>RMSE</strong>, and <strong>Max VIF</strong>.</li>
+        <li>Notice <em>Machine Vibration</em> and <em>Machine Noise Level</em> both show red <strong>VIF &ge; 5</strong> badges. Uncheck <strong>X<sub>2</sub>: Machine Noise Level</strong> (an acoustic symptom of vibration, not a root control knob) and watch Vibration&rsquo;s <em>t</em>-statistic surge and VIF drop near 1.0!</li>
+        <li>Now uncheck the remaining nonsignificant variables (<em>p</em> &gt; 0.05) one at a time using the checkboxes (or click <strong>Auto-Prune</strong> step by step). Compare your final reduced model&rsquo;s <strong>Adjusted R&sup2;</strong> and <strong>RMSE</strong> against the cluttered 8-variable model.</li>
+        <li>Scroll down to the <strong>Simulated Shop-Floor Dataset</strong> table. Notice how excluded columns dim automatically and out-of-spec parts (&gt; USL) are highlighted in red so you can inspect the raw data behind the math.</li>
+      </ol>
+    </div>
+
+    <div class="lab-box info">
+      <div class="lab-tag">Exercise 3B &middot; Shop-Floor Detective Challenge</div>
+      <ol>
+        <li>Switch to <strong>Shop-Floor Detective</strong> mode. The simulator has hidden the true physical equation behind a new mystery process.</li>
+        <li>Use the <strong>Regression Table</strong> (<em>p</em>-values and VIF) and the <strong>Standardized Effects Pareto</strong> to prune away red herrings and correlated symptoms one variable at a time.</li>
+        <li>Click <strong>Check My Diagnosis</strong> to grade your reduced model against the true underlying physics. Try switching the Response (<em>Y</em>) to <em>Bushing Concentricity</em> or <em>Sealing Surface Finish</em> for a fresh case.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Section 5 -->
+  <section class="card">
+    <h2>5. Lab 4: Machine Setup &amp; Virtual Confirmation Lot (Tab 4)</h2>
+
+    <div class="lab-box">
+      <div class="lab-tag">Exercise 4A &middot; Turning Your Reduced Model into a Machine Setup</div>
+      <ol>
+        <li>With your clean, pruned model active in Tab 3, click <strong>Send Model to Predictor &rarr;</strong>. Notice that only the significant variables you kept are active control knobs!</li>
+        <li>Look at the baseline <strong>Est. Out-of-Spec Risk</strong> and <strong>Predicted Capability (<em>C</em><sub>pu</sub>)</strong>. Adjust the active sliders (or click <strong>Optimize for Spec</strong>) until the entire 95% Prediction Interval sits safely below the red <strong>USL</strong> line with <em>C</em><sub>pu</sub> &ge; 1.33.</li>
+        <li>Click <strong>Run 20-Part Confirmation Lot</strong>. The simulator runs 20 virtual parts using the <em>true</em> machine physics. Verify that 18&ndash;20 of the blue dots land inside your predicted 95% interval and below the USL.</li>
+      </ol>
+    </div>
+
+    <div class="lab-box warn">
+      <div class="lab-tag">Exercise 4B &middot; Why Confirmation Runs Matter</div>
+      <ol>
+        <li>Go back to Tab 3 and deliberately <strong>uncheck a major driver</strong> (like <em>Machine Vibration</em> or <em>Machine Temperature</em>), then return to Tab 4.</li>
+        <li>Click <strong>Run 20-Part Confirmation Lot</strong> again. Notice how the real parts drift away from your model&rsquo;s prediction when a true physical driver is missing from your setup sheet.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer class="footer">
+    The Quality Breakdown &mdash; Correlation &amp; Regression Simulator Learner Guide &bull; Export any tab&rsquo;s CSV to verify results in Minitab, JMP, or Excel
+  </footer>
+</div>
+</body>
+</html>
