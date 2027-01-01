@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Correlation &amp; Regression Simulator — The Quality Breakdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@700;900&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --tqbd-primary: #8b5e2a;
+    --tqbd-bg: #faf7f2;
+    --tqbd-surface: #f5f0e8;
+    --tqbd-text: #2c2416;
+    --tqbd-accent: #5c7a5c;
+    --tqbd-secondary: #d4c5a9;
+    --tqbd-muted: #ede6d8;
+    --tqbd-label: #7a6a52;
+    --tqbd-alert: #c8673a;
+    --tqbd-chart: #d4924a;
+    --tqbd-terracotta: #D84426;
+    --tqbd-border: #c8b89a;
+    --tqbd-blue: #3b6998;
+    --tqbd-purple: #6b4c8a;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --radius-sm: 5px;
+    --shadow-card: 0 2px 10px rgba(44, 36, 22, 0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sim-app {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  /* Header */
+  .sim-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-left: 5px solid var(--tqbd-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .sim-left-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sim-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .sim-logo {
+    height: 36px;
+    width: auto;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .sim-title {
+    margin: 0;
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    line-height: 1.15;
+    color: var(--tqbd-primary);
+  }
+
+  .sim-title span {
+    color: var(--tqbd-text);
+    border-bottom: 3px solid var(--tqbd-alert);
+    padding-bottom: 1px;
+  }
+
+  .sim-right-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .sim-brand-caption {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--tqbd-label);
+    letter-spacing: 0.15px;
+    max-width: 340px;
+    line-height: 1.35;
+  }
+
+  .header-controls-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .unit-toggle {
+    display: inline-flex;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .unit-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--tqbd-label);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .unit-btn.active {
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .guide-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .guide-link-btn {
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-primary);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .guide-link-btn:hover {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  .guide-link-btn.learner {
+    color: #3d593d;
+    border-color: rgba(92, 122, 92, 0.55);
+  }
+
+  .guide-link-btn.learner:hover {
+    background: var(--tqbd-accent);
+    border-color: var(--tqbd-accent);
+    color: var(--tqbd-bg);
+  }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    background: var(--tqbd-surface);
+    padding: 6px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--tqbd-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--tqbd-label);
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 15px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-text);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    background: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+    box-shadow: 0 2px 6px rgba(139, 94, 42, 0.25);
+  }
+
+  .tab-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 900;
+    background: rgba(44, 36, 22, 0.12);
+  }
+
+  .tab-btn[aria-selected="true"] .tab-num {
+    background: rgba(250, 247, 242, 0.24);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--tqbd-muted);
+    border-color: var(--tqbd-primary);
+  }
+
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+  .btn-primary:hover:not(:disabled) { background: #734d21; border-color: #734d21; }
+
+  .btn-accent {
+    background: var(--tqbd-accent);
+    border-color: var(--tqbd-accent);
+    color: var(--tqbd-bg);
+  }
+  .btn-accent:hover:not(:disabled) { background: #4b654b; border-color: #4b654b; }
+
+  .btn-alert {
+    background: var(--tqbd-alert);
+    border-color: var(--tqbd-alert);
+    color: var(--tqbd-bg);
+  }
+  .btn-alert:hover:not(:disabled) { background: #b0552b; border-color: #b0552b; }
+
+  .btn-sm { font-size: 11px; padding: 4px 8px; border-radius: var(--radius-sm); }
+
+  .btn.active-preset {
+    background: var(--tqbd-primary);
+    border-color: var(--tqbd-primary);
+    color: var(--tqbd-bg);
+  }
+
+  /* Layout */
+  .grid-2col {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .grid-2col-wide {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .grid-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Cards */
+  .card {
+    background: var(--tqbd-surface);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-lg);
+    padding: 13px 15px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-title {
+    margin: 0 0 8px;
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--tqbd-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--tqbd-label);
+    margin: -4px 0 10px;
+  }
+
+  /* KPI Strip */
+  .kpi-card {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--tqbd-label);
+  }
+
+  .kpi-val {
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--tqbd-text);
+    line-height: 1.15;
+  }
+
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--tqbd-label);
+  }
+
+  .kpi-card.good { border-left: 4px solid var(--tqbd-accent); }
+  .kpi-card.warn { border-left: 4px solid var(--tqbd-chart); }
+  .kpi-card.bad  { border-left: 4px solid var(--tqbd-terracotta); }
+  .kpi-card.info { border-left: 4px solid var(--tqbd-blue); }
+
+  /* Controls & Sliders */
+  .control-group {
+    margin-bottom: 10px;
+  }
+
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .control-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--tqbd-text);
+  }
+
+  .control-val {
+    font-family: "Lato", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--tqbd-primary);
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--tqbd-primary);
+    cursor: pointer;
+    margin: 2px 0;
+  }
+
+  select {
+    width: 100%;
+    padding: 6px 9px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--tqbd-border);
+    background: var(--tqbd-bg);
+    color: var(--tqbd-text);
+    font-family: "Montserrat", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 5px 0;
+  }
+
+  .checkbox-row input[type="checkbox"] {
+    accent-color: var(--tqbd-primary);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  .preset-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  /* Callout / Banner */
+  .callout {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-left: 4px solid var(--tqbd-primary);
+    border-radius: var(--radius-md);
+    padding: 9px 12px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .callout.good { border-left-color: var(--tqbd-accent); background: #f4f7f3; }
+  .callout.warn { border-left-color: var(--tqbd-chart); background: #fcf7ee; }
+  .callout.bad  { border-left-color: var(--tqbd-terracotta); background: #fdf3ef; }
+  .callout.info { border-left-color: var(--tqbd-blue); background: #f2f6fa; }
+
+  .equation-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--tqbd-text);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    background: var(--tqbd-bg);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  th, td {
+    padding: 6px 8px;
+    text-align: right;
+    border-bottom: 1px solid var(--tqbd-muted);
+    white-space: nowrap;
+  }
+
+  th {
+    background: var(--tqbd-muted);
+    color: var(--tqbd-text);
+    font-family: "Lato", Arial, sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  th:first-child, td:first-child { text-align: left; }
+  tr:last-child td { border-bottom: none; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-good { background: rgba(92, 122, 92, 0.16); color: #355235; }
+  .badge-warn { background: rgba(212, 146, 74, 0.22); color: #7e4b11; }
+  .badge-bad  { background: rgba(216, 68, 38, 0.15); color: #9c2b14; }
+  .badge-muted { background: var(--tqbd-muted); color: var(--tqbd-label); }
+
+  /* SVG Charts */
+  .chart-box {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 6px 8px;
+    position: relative;
+  }
+
+  .chart-svg {
+    width: 100%;
+    max-height: 240px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    user-select: none;
+  }
+
+  .chart-svg.compact { max-height: 195px; }
+  .chart-svg.wide { max-height: 255px; }
+
+  .data-table-scroll {
+    max-height: 260px;
+    overflow: auto;
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    background: var(--tqbd-bg);
+  }
+
+  .data-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 var(--tqbd-border);
+  }
+
+  .col-excluded {
+    opacity: 0.42;
+  }
+
+  .cell-oos {
+    color: #9c2b14;
+    font-weight: 800;
+    background: rgba(216, 68, 38, 0.10);
+  }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--tqbd-label);
+    margin-top: 6px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 4px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Multiple Regression Variable Selector List */
+  .var-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .var-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+  }
+
+  .var-item.excluded {
+    opacity: 0.58;
+    background: var(--tqbd-muted);
+  }
+
+  .var-name { font-weight: 700; color: var(--tqbd-text); }
+  .var-unit { font-size: 10.5px; color: var(--tqbd-label); }
+
+  /* Mode Switcher */
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  /* Predictor Gauge */
+  .spec-bar-wrap {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+  }
+
+  .pred-slider-card {
+    background: var(--tqbd-bg);
+    border: 1px solid var(--tqbd-border);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+
+  .pred-slider-card.inactive {
+    opacity: 0.55;
+    background: var(--tqbd-muted);
+  }
+
+  .footer-note {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--tqbd-label);
+  }
+
+  @media (max-width: 1020px) {
+    .grid-2col, .grid-2col-wide, .grid-charts { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sim-header { grid-template-columns: 1fr; }
+    .sim-right-brand { align-items: flex-start; text-align: left; }
+    .header-controls-row { justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="sim-app">
+  <!-- Header -->
+  <header class="sim-header">
+    <div class="sim-left-group">
+      <div class="sim-title-row">
+        <img src="tqbd-logo-header.png" alt="The Quality Breakdown" class="sim-logo" onerror="this.style.display='none'" />
+        <h1 class="sim-title">Correlation &amp; Regression <span>Simulator</span></h1>
+      </div>
+    </div>
+    <div class="sim-right-brand">
+      <div class="sim-brand-caption">Interactive Quality Engineering Lab &mdash; Correlation Traps, Simple/Polynomial Fit, 8-Factor Multiple Regression &amp; Machine Setup Predictor</div>
+      <div class="header-controls-row">
+        <div class="unit-toggle" role="group" aria-label="Unit System">
+          <button type="button" class="unit-btn active" id="unitMetricBtn" onclick="setUnitSystem('metric')">Metric (mm / &mu;m / &deg;C)</button>
+          <button type="button" class="unit-btn" id="unitImperialBtn" onclick="setUnitSystem('imperial')">Inches (in / &mu;in / &deg;F)</button>
+        </div>
+        <div class="guide-links">
+          <a href="learner-guide.html" target="_blank" class="guide-link-btn learner">Learner Guide</a>
+          <a href="instructor-guide.html" target="_blank" class="guide-link-btn">Instructor Guide</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary Navigation Tabs -->
+  <nav class="tab-bar" role="tablist" aria-label="Simulator Modules">
+    <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="tab-corr" onclick="switchTab('tab-corr')">
+      <span class="tab-num">1</span> Correlation Lab &amp; Traps
+    </button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-simple" onclick="switchTab('tab-simple')">
+      <span class="tab-num">2</span> Simple &amp; Polynomial Regression
+    </button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-multi" onclick="switchTab('tab-multi')">
+      <span class="tab-num">3</span> Multiple Regression Lab (8 Factors)
+    </button>
+    <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-predict" onclick="switchTab('tab-predict')">
+      <span class="tab-num">4</span> Predictor &amp; Machine Setup Mode
+    </button>
+  </nav>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: CORRELATION LAB                                                 -->
+  <!-- ====================================================================== -->
+  <section id="tab-corr" class="tab-panel active">
+    <div class="grid-2col">
+      <!-- Left Controls -->
+      <div class="stack">
+        <div class="card">
+          <h2 class="card-title">Correlation Scenarios &amp; Traps</h2>
+          <p class="card-sub">Explore what Pearson&rsquo;s <em>r</em> measures&mdash;and how it can mislead you.</p>
+          <div class="preset-grid" id="corrPresetBtns">
+            <button type="button" class="btn btn-sm active-preset" data-preset="linear" onclick="setCorrPreset('linear')">Clean Linear</button>
+            <button type="button" class="btn btn-sm" data-preset="confound" onclick="setCorrPreset('confound')">Lurking Variable</button>
+            <button type="button" class="btn btn-sm" data-preset="autocorr" onclick="setCorrPreset('autocorr')">Autocorrelation</button>
+            <button type="button" class="btn btn-sm" data-preset="nonlinear" onclick="setCorrPreset('nonlinear')">Non-Linear (U-Shape)</button>
+            <button type="button" class="btn btn-sm" data-preset="outlier" onclick="setCorrPreset('outlier')">Outlier Leverage</button>
+          </div>
+
+          <div id="corrLinearControls">
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="corrTrueR">True Relationship Strength (<em>r</em>)</label>
+                <span class="control-val" id="corrTrueRVal">0.80</span>
+              </div>
+              <input type="range" id="corrTrueR" min="-0.98" max="0.98" step="0.02" value="0.80" oninput="renderCorrelation()" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="corrNoise">Random Process Noise (&sigma;)</label>
+              <span class="control-val" id="corrNoiseVal">1.0x</span>
+            </div>
+            <input type="range" id="corrNoise" min="0.2" max="2.5" step="0.1" value="1.0" oninput="renderCorrelation()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="corrN">Sample Size (<em>n</em>)</label>
+              <span class="control-val" id="corrNVal">60</span>
+            </div>
+            <input type="range" id="corrN" min="10" max="180" step="5" value="60" oninput="renderCorrelation()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="corrWindow">X-Range Window (Range Restriction)</label>
+              <span class="control-val" id="corrWindowVal">100%</span>
+            </div>
+            <input type="range" id="corrWindow" min="25" max="100" step="5" value="100" oninput="renderCorrelation()" />
+          </div>
+
+          <div id="corrConfoundToggleWrap" style="display:none; margin-top:8px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="corrRevealLurking" onchange="renderCorrelation()" />
+              <span>Reveal Lurking Variable (Coolant Temp Regime)</span>
+            </label>
+          </div>
+
+          <div id="corrOutlierHint" class="callout warn" style="display:none; margin-top:8px;">
+            <strong>Interactive:</strong> Click &amp; drag the large <span style="color:#D84426;font-weight:800;">red outlier dot</span> anywhere on the scatter plot to watch how one bad measurement hijacks <em>r</em>.
+          </div>
+
+          <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="resampleCorr()">New Sample</button>
+            <button type="button" class="btn" onclick="exportCorrCSV()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Correlation vs. Causation</h2>
+          <div class="callout info" style="margin-bottom:8px;">
+            <strong>Symmetric vs. Directional:</strong> Correlation treats <em>X</em> and <em>Y</em> equally (<em>r</em><sub>XY</sub> = <em>r</em><sub>YX</sub>). It only measures <em>linear co-movement</em>&mdash;never proof that changing <em>X</em> causes <em>Y</em> to move.
+          </div>
+          <div class="callout">
+            <strong>Independent (<em>X</em>) vs. Dependent (<em>Y</em>):</strong><br/>
+            &bull; <strong>Independent (<em>X</em>):</strong> The input, knob, or condition you observe or set (e.g., feed rate, insert life).<br/>
+            &bull; <strong>Dependent (<em>Y</em>):</strong> The quality outcome you measure (e.g., flatness, concentricity, surface finish).
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Visualizations -->
+      <div class="stack">
+        <div class="grid-4" id="corrKpis">
+          <div class="kpi-card info">
+            <span class="kpi-label">Pearson Correlation (r)</span>
+            <span class="kpi-val" id="kpiCorrR">0.000</span>
+            <span class="kpi-sub" id="kpiCorrRSub">Strength &amp; direction</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Explained Variance (R&sup2;)</span>
+            <span class="kpi-val" id="kpiCorrR2">0.0%</span>
+            <span class="kpi-sub">Linear variance shared</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">p-Value (H<sub>0</sub>: &rho; = 0)</span>
+            <span class="kpi-val" id="kpiCorrP">0.000</span>
+            <span class="kpi-sub" id="kpiCorrPSub">Statistical significance</span>
+          </div>
+          <div class="kpi-card" id="kpiCorrDWCard">
+            <span class="kpi-label">Durbin-Watson (d)</span>
+            <span class="kpi-val" id="kpiCorrDW">2.00</span>
+            <span class="kpi-sub" id="kpiCorrDWSub">Time-order independence</span>
+          </div>
+        </div>
+
+        <div class="callout" id="corrDiagnosisBanner"></div>
+
+        <div class="grid-charts" id="corrChartGrid">
+          <div class="card">
+            <h2 class="card-title"><span id="corrScatterTitle">Scatter Plot (X vs. Y)</span></h2>
+            <div class="chart-box">
+              <svg id="corrScatterSvg" class="chart-svg" viewBox="0 0 520 265"></svg>
+            </div>
+            <div class="legend-row" id="corrScatterLegend"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title"><span id="corrSecondTitle">Time-Order &amp; Lag-1 Autocorrelation Check</span></h2>
+            <div class="chart-box">
+              <svg id="corrLagSvg" class="chart-svg" viewBox="0 0 520 265"></svg>
+            </div>
+            <div class="legend-row" id="corrLagLegend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: SIMPLE & POLYNOMIAL REGRESSION                                  -->
+  <!-- ====================================================================== -->
+  <section id="tab-simple" class="tab-panel">
+    <div class="grid-2col">
+      <!-- Left Controls -->
+      <div class="stack">
+        <div class="card">
+          <h2 class="card-title">1-Factor Process Setup</h2>
+          <div class="control-group">
+            <label class="control-label" for="simpleScenario">Machining Study Preset</label>
+            <select id="simpleScenario" onchange="applySimpleScenario()">
+              <option value="wear">Insert Tool Life &rarr; Bearing Flatness (Linear / Accelerating Wear)</option>
+              <option value="feed">Feed Rate &rarr; Sealing Surface Finish (Ra)</option>
+              <option value="speed">Spindle Speed &rarr; Surface Finish (Sweet-Spot Curve)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="simpleSlope">True Linear Slope (&beta;<sub>1</sub>)</label>
+              <span class="control-val" id="simpleSlopeVal">1.00</span>
+            </div>
+            <input type="range" id="simpleSlope" min="-2.0" max="2.5" step="0.1" value="1.0" oninput="renderSimple()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="simpleCurve">True Curvature / Quadratic (&beta;<sub>2</sub>)</label>
+              <span class="control-val" id="simpleCurveVal">0.00</span>
+            </div>
+            <input type="range" id="simpleCurve" min="-2.0" max="2.5" step="0.1" value="0.0" oninput="renderSimple()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="simpleNoise">Process Noise (&sigma;)</label>
+              <span class="control-val" id="simpleNoiseVal">1.0x</span>
+            </div>
+            <input type="range" id="simpleNoise" min="0.2" max="2.5" step="0.1" value="0.8" oninput="renderSimple()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="simpleN">Sample Size (<em>n</em>)</label>
+              <span class="control-val" id="simpleNVal">50</span>
+            </div>
+            <input type="range" id="simpleN" min="15" max="150" step="5" value="50" oninput="renderSimple()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="simpleDegree">Fitted Polynomial Degree</label>
+              <span class="control-val" id="simpleDegreeVal">1 (Linear)</span>
+            </div>
+            <input type="range" id="simpleDegree" min="1" max="6" step="1" value="1" oninput="renderSimple()" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="simpleConf">Confidence Level</label>
+              <span class="control-val" id="simpleConfVal">95%</span>
+            </div>
+            <select id="simpleConf" onchange="renderSimple()">
+              <option value="0.90">90% Confidence</option>
+              <option value="0.95" selected>95% Confidence</option>
+              <option value="0.99">99% Confidence</option>
+            </select>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--tqbd-border);margin:10px 0;" />
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="simpleShowCI" checked onchange="renderSimple()" />
+            <span>Show Confidence Interval (Mean Response)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="simpleShowPI" checked onchange="renderSimple()" />
+            <span>Show Prediction Interval (Next Individual Part)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="simpleShowRes" onchange="renderSimple()" />
+            <span>Show Vertical Residual Lines</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="simpleShowTrue" onchange="renderSimple()" />
+            <span>Overlay True Underlying Physics Curve</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="simpleExtrap" onchange="renderSimple()" />
+            <span>Show Extrapolation Danger Zone (+30% X)</span>
+          </label>
+
+          <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="resampleSimple()">New Sample</button>
+            <button type="button" class="btn" id="simpleSwapBtn" onclick="toggleSimpleSwap()">Swap X &amp; Y</button>
+            <button type="button" class="btn" onclick="exportSimpleCSV()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Why CI &ne; PI</h2>
+          <div class="callout info">
+            <strong>Confidence Interval (Inner Band):</strong> Where the <em>true process average</em> sits. Shrinks toward zero as <em>n</em> grows.<br/><br/>
+            <strong>Prediction Interval (Outer Band):</strong> Where the <em>next single part</em> will land. Never shrinks below natural process noise (&sigma;)!
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Visualizations -->
+      <div class="stack">
+        <div class="grid-4">
+          <div class="kpi-card info">
+            <span class="kpi-label">R&sup2; (Training Fit)</span>
+            <span class="kpi-val" id="kpiSimpleR2">0.0%</span>
+            <span class="kpi-sub">Always rises with degree</span>
+          </div>
+          <div class="kpi-card good">
+            <span class="kpi-label">Adjusted R&sup2;</span>
+            <span class="kpi-val" id="kpiSimpleAdjR2">0.0%</span>
+            <span class="kpi-sub">Penalizes extra terms</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">RMSE (S)</span>
+            <span class="kpi-val" id="kpiSimpleRMSE">0.00</span>
+            <span class="kpi-sub" id="kpiSimpleRMSESub">Typical residual error</span>
+          </div>
+          <div class="kpi-card" id="kpiSimpleTestCard">
+            <span class="kpi-label">New-Part Error (Holdout)</span>
+            <span class="kpi-val" id="kpiSimpleTestErr">0.00</span>
+            <span class="kpi-sub" id="kpiSimpleTestSub">Exposes overfitting</span>
+          </div>
+        </div>
+
+        <div class="equation-box" id="simpleEqBox">Y&#770; = ...</div>
+        <div class="callout" id="simpleInsightBanner"></div>
+
+        <div class="card">
+          <h2 class="card-title">Fitted Line Plot with Confidence &amp; Prediction Bands</h2>
+          <div class="chart-box">
+            <svg id="simpleMainSvg" class="chart-svg wide" viewBox="0 0 820 285"></svg>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-dot" style="background:#3b6998;"></span>Observed Parts</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a;height:3px;"></span>Fitted Model</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:rgba(92,122,92,0.45);height:10px;"></span>Confidence Interval (Mean)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#c8673a;height:2px;border-top:2px dashed #c8673a;"></span>Prediction Interval (Next Part)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#6b4c8a;height:2px;"></span>True Physics (if enabled)</span>
+          </div>
+        </div>
+
+        <div class="grid-charts">
+          <div class="card">
+            <h2 class="card-title">Residuals vs. Fitted Values</h2>
+            <p class="card-sub">Random horizontal cloud = good model. U-shape or funnel = missed curvature or unequal variance.</p>
+            <div class="chart-box">
+              <svg id="simpleResSvg" class="chart-svg compact" viewBox="0 0 420 190"></svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Model Coefficients</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Term</th>
+                    <th>Estimate</th>
+                    <th>Std Error</th>
+                    <th>t-Stat</th>
+                    <th>p-Value</th>
+                  </tr>
+                </thead>
+                <tbody id="simpleCoefBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: MULTIPLE REGRESSION LAB (8 LINEAR PREDICTORS)                   -->
+  <!-- ====================================================================== -->
+  <section id="tab-multi" class="tab-panel">
+    <div class="grid-2col-wide">
+      <!-- Left Controls -->
+      <div class="stack">
+        <div class="card">
+          <h2 class="card-title">Multiple Regression Setup (Linear)</h2>
+          <div class="mode-switch">
+            <button type="button" class="btn active-preset" id="multiModeSandbox" onclick="setMultiMode('sandbox')">Sandbox Mode</button>
+            <button type="button" class="btn" id="multiModeDetective" onclick="setMultiMode('detective')">Shop-Floor Detective</button>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="multiResponse">Response Variable (Y &mdash; Dependent)</label>
+            <select id="multiResponse" onchange="changeMultiResponse()">
+              <option value="flatness">Bearing Race Flatness (Smaller is Better)</option>
+              <option value="concentricity">Bushing ID/OD Concentricity (Smaller is Better)</option>
+              <option value="finish">Sealing Surface Finish Ra (Smaller is Better)</option>
+            </select>
+          </div>
+
+          <div id="multiSandboxParams">
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="multiN">Sample Size (<em>n</em> Parts)</label>
+                <span class="control-val" id="multiNVal">100</span>
+              </div>
+              <input type="range" id="multiN" min="30" max="250" step="10" value="100" oninput="regenerateMultiData()" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="multiNoise">Unexplained Process Noise (&sigma;)</label>
+                <span class="control-val" id="multiNoiseVal">1.0x</span>
+              </div>
+              <input type="range" id="multiNoise" min="0.2" max="2.5" step="0.1" value="0.9" oninput="regenerateMultiData()" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-header">
+                <label class="control-label" for="multiCollin">Vibration &harr; Noise Multicollinearity</label>
+                <span class="control-val" id="multiCollinVal">88%</span>
+              </div>
+              <input type="range" id="multiCollin" min="0" max="98" step="2" value="88" oninput="regenerateMultiData()" />
+            </div>
+          </div>
+
+          <div id="multiDetectivePanel" style="display:none; margin-bottom:10px;">
+            <div class="callout warn" style="margin-bottom:8px;">
+              <strong>Detective Challenge:</strong> Out of the 8 shop-floor inputs below, only a subset actually drives <strong id="detectiveYName">Bearing Race Flatness</strong>. Uncheck the red herrings and correlated symptoms until only the true root causes remain, then check your diagnosis!
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-accent" onclick="checkDetectiveDiagnosis()">Check My Diagnosis</button>
+              <button type="button" class="btn" onclick="newDetectiveCase()">New Mystery Case</button>
+            </div>
+            <div id="detectiveResultBox" style="margin-top:8px;"></div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px;">
+            <span class="control-label">Independent Variables (X<sub>1</sub> &ndash; X<sub>8</sub>)</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="btn btn-sm" onclick="selectAllMultiVars(true)">All 8</button>
+              <button type="button" class="btn btn-sm" onclick="autoPruneMultiVars()">Auto-Prune (p&gt;0.05)</button>
+            </div>
+          </div>
+          <div class="var-list" id="multiVarList"></div>
+
+          <div style="display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="regenerateMultiData(true)">New Sample</button>
+            <button type="button" class="btn btn-accent" onclick="switchTab('tab-predict')">Send Model to Predictor &rarr;</button>
+            <button type="button" class="btn" onclick="exportMultiCSV()">Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Results & Diagnostics -->
+      <div class="stack">
+        <div class="grid-4">
+          <div class="kpi-card info">
+            <span class="kpi-label">R&sup2;</span>
+            <span class="kpi-val" id="kpiMultiR2">0.0%</span>
+            <span class="kpi-sub">Variance explained</span>
+          </div>
+          <div class="kpi-card good">
+            <span class="kpi-label">Adjusted R&sup2;</span>
+            <span class="kpi-val" id="kpiMultiAdjR2">0.0%</span>
+            <span class="kpi-sub">Parsimony-adjusted</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">RMSE (S)</span>
+            <span class="kpi-val" id="kpiMultiRMSE">0.00</span>
+            <span class="kpi-sub" id="kpiMultiRMSESub">Residual std error</span>
+          </div>
+          <div class="kpi-card" id="kpiMultiVifCard">
+            <span class="kpi-label">Max VIF</span>
+            <span class="kpi-val" id="kpiMultiMaxVif">1.0</span>
+            <span class="kpi-sub" id="kpiMultiVifSub">Multicollinearity check</span>
+          </div>
+        </div>
+
+        <div class="equation-box" id="multiEqBox">Y&#770; = ...</div>
+        <div class="callout" id="multiInsightBanner"></div>
+
+        <!-- Regression Table -->
+        <div class="card">
+          <h2 class="card-title">
+            <span>OLS Multiple Regression Summary Table</span>
+            <span style="font-size:11px;font-weight:600;color:var(--tqbd-label);" id="multiFStatLabel">Overall F = --, p = --</span>
+          </h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Predictor (X)</th>
+                  <th>Coef (&beta;&#770;)</th>
+                  <th>Std Error</th>
+                  <th>t-Stat</th>
+                  <th>p-Value</th>
+                  <th>VIF</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="multiCoefBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Diagnostic Charts -->
+        <div class="grid-charts">
+          <div class="card">
+            <h2 class="card-title">Actual vs. Predicted Output</h2>
+            <p class="card-sub">Points tightly hugging the 45&deg; line indicate strong predictive accuracy.</p>
+            <div class="chart-box">
+              <svg id="multiActualSvg" class="chart-svg compact" viewBox="0 0 440 205"></svg>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Standardized Effects Pareto (|t-Stat|)</h2>
+            <p class="card-sub">Ranked impact of each included input; dashed line marks &alpha; = 0.05 significance.</p>
+            <div class="chart-box">
+              <svg id="multiParetoSvg" class="chart-svg compact" viewBox="0 0 440 205"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated Dataset Table -->
+        <div class="card">
+          <h2 class="card-title">
+            <span>Simulated Shop-Floor Dataset</span>
+            <span style="font-size:11px;font-weight:600;color:var(--tqbd-label);" id="multiDataCountLabel">100 parts &bull; Excluded inputs dimmed &bull; Red = Out of Spec (&gt; USL)</span>
+          </h2>
+          <div class="data-table-scroll">
+            <table>
+              <thead id="multiDataHead"></thead>
+              <tbody id="multiDataBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 4: PREDICTOR & MACHINE SETUP MODE                                  -->
+  <!-- ====================================================================== -->
+  <section id="tab-predict" class="tab-panel">
+    <div class="grid-2col-wide">
+      <!-- Left Machine Control Panel -->
+      <div class="stack">
+        <div class="card">
+          <h2 class="card-title">Machine Setup &amp; Control Panel</h2>
+          <p class="card-sub">Dial in machine parameters using your fitted Multiple Regression model from Tab 3 to achieve a predictable output within spec.</p>
+
+          <div class="callout info" id="predModelStatus" style="margin-bottom:10px;"></div>
+
+          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-accent" onclick="optimizePredictor()">Optimize for Spec</button>
+            <button type="button" class="btn" onclick="resetPredictorBaseline()">Shop Baseline</button>
+            <button type="button" class="btn btn-primary" onclick="runConfirmationLot()">Run 20-Part Confirmation Lot</button>
+          </div>
+
+          <div id="predSlidersWrap"></div>
+        </div>
+      </div>
+
+      <!-- Right Prediction Output & Confirmation Lot -->
+      <div class="stack">
+        <div class="grid-4">
+          <div class="kpi-card info">
+            <span class="kpi-label">Predicted Mean (Y&#770;)</span>
+            <span class="kpi-val" id="kpiPredMean">0.00</span>
+            <span class="kpi-sub" id="kpiPredUSL">USL: --</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">95% Prediction Interval</span>
+            <span class="kpi-val" id="kpiPredPI" style="font-size:15px;">-- to --</span>
+            <span class="kpi-sub">Expected individual parts</span>
+          </div>
+          <div class="kpi-card" id="kpiPredScrapCard">
+            <span class="kpi-label">Est. Out-of-Spec Risk</span>
+            <span class="kpi-val" id="kpiPredScrap">0.0%</span>
+            <span class="kpi-sub">Above Upper Spec Limit</span>
+          </div>
+          <div class="kpi-card" id="kpiPredCpkCard">
+            <span class="kpi-label">Predicted Capability (C<sub>pu</sub>)</span>
+            <span class="kpi-val" id="kpiPredCpu">0.00</span>
+            <span class="kpi-sub" id="kpiPredCpuSub">Target &ge; 1.33</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Predicted Output Distribution vs. Specification Limit</h2>
+          <p class="card-sub">Shows where individual parts are predicted to land at your current machine setup, plus any 20-part virtual confirmation run.</p>
+          <div class="chart-box">
+            <svg id="predDistSvg" class="chart-svg" viewBox="0 0 820 215"></svg>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch" style="background:#5c7a5c;height:8px;"></span>Predicted Part Distribution (95% PI)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a;height:3px;"></span>Predicted Mean (Y&#770;)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#D84426;height:3px;"></span>Upper Spec Limit (USL)</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#3b6998;"></span>Confirmation Lot Parts (True Machine Physics)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Contribution Breakdown &amp; Confirmation Lot Results</h2>
+          <div class="grid-charts">
+            <div>
+              <div class="chart-box">
+                <svg id="predContribSvg" class="chart-svg compact" viewBox="0 0 420 195"></svg>
+              </div>
+              <p class="card-sub" style="margin:6px 0 0;">How much each machine setting pushes the predicted output away from shop baseline.</p>
+            </div>
+            <div class="stack">
+              <div class="callout" id="predConfirmSummary">
+                Click <strong>Run 20-Part Confirmation Lot</strong> to test your machine setup against the <em>true</em> underlying machine physics. If your Tab 3 model missed a key variable or kept noisy multicollinearity, the confirmation lot will expose it!
+              </div>
+              <div class="callout info" id="predSetupRecipe"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-note">
+    The Quality Breakdown &mdash; Correlation &amp; Regression Simulator &bull; Built for hands-on Quality Engineering &amp; Six Sigma instruction
+  </footer>
+</div>
+
+<script>
+/* ========================================================================== */
+/* CORE UTILITIES: SEEDED PRNG, STATISTICS, MATRIX OLS, DISTRIBUTIONS         */
+/* ========================================================================== */
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function randn(rng) {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function mean(arr) {
+  return arr.reduce((s, v) => s + v, 0) / arr.length;
+}
+
+function stdDev(arr, sample = true) {
+  const m = mean(arr);
+  const ss = arr.reduce((s, v) => s + (v - m) * (v - m), 0);
+  return Math.sqrt(ss / Math.max(1, arr.length - (sample ? 1 : 0)));
+}
+
+function pearsonR(x, y) {
+  const n = x.length;
+  if (n < 3) return 0;
+  const mx = mean(x), my = mean(y);
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = x[i] - mx, dy = y[i] - my;
+    sxy += dx * dy;
+    sxx += dx * dx;
+    syy += dy * dy;
+  }
+  if (sxx <= 1e-12 || syy <= 1e-12) return 0;
+  return Math.max(-1, Math.min(1, sxy / Math.sqrt(sxx * syy)));
+}
+
+function durbinWatson(residuals) {
+  if (residuals.length < 3) return 2.0;
+  let num = 0, den = 0;
+  for (let i = 0; i < residuals.length; i++) {
+    den += residuals[i] * residuals[i];
+    if (i > 0) {
+      const diff = residuals[i] - residuals[i - 1];
+      num += diff * diff;
+    }
+  }
+  return den < 1e-12 ? 2.0 : num / den;
+}
+
+// Log-Gamma (Lanczos)
+function logGamma(z) {
+  const p = [
+    676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+    9.9843695780195716e-6, 1.5056327351493116e-7
+  ];
+  if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+  z -= 1;
+  let x = 0.99999999999980993;
+  for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+  const t = z + p.length - 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}
+
+// Regularized Incomplete Beta Function I_x(a, b)
+function betacf(a, b, x) {
+  const MAXIT = 200, EPS = 3e-12, FPMIN = 1e-30;
+  let qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    let m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    let del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+
+function betai(a, b, x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+
+function tPValue(tStat, df) {
+  if (df <= 0 || !isFinite(tStat)) return 1;
+  const x = df / (df + tStat * tStat);
+  return Math.max(0, Math.min(1, betai(df / 2, 0.5, x)));
+}
+
+function fPValue(fStat, df1, df2) {
+  if (df1 <= 0 || df2 <= 0 || !isFinite(fStat) || fStat <= 0) return 1;
+  const x = df2 / (df2 + df1 * fStat);
+  return Math.max(0, Math.min(1, betai(df2 / 2, df1 / 2, x)));
+}
+
+function tCritical(confLevel, df) {
+  const alpha = 1 - confLevel;
+  let lo = 0, hi = 60;
+  for (let i = 0; i < 60; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (tPValue(mid, df) > alpha) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+function normalCDF(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989422804014327 * Math.exp(-z * z / 2);
+  let p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - p : p;
+}
+
+function formatP(p) {
+  if (!isFinite(p)) return '--';
+  if (p < 0.0001) return '<0.0001';
+  return p.toFixed(4);
+}
+
+// Matrix inversion via Gauss-Jordan with partial pivoting
+function invertMatrix(A) {
+  const n = A.length;
+  const M = A.map((row, i) => {
+    const r = row.slice();
+    for (let j = 0; j < n; j++) r.push(i === j ? 1 : 0);
+    return r;
+  });
+
+  for (let col = 0; col < n; col++) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r++) {
+      if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+    }
+    if (Math.abs(M[pivot][col]) < 1e-12) {
+      // Ridge fallback if strictly singular
+      M[pivot][col] = 1e-9;
+    }
+    if (pivot !== col) {
+      const tmp = M[col]; M[col] = M[pivot]; M[pivot] = tmp;
+    }
+    const div = M[col][col];
+    for (let j = 0; j < 2 * n; j++) M[col][j] /= div;
+    for (let r = 0; r < n; r++) {
+      if (r === col) continue;
+      const f = M[r][col];
+      for (let j = 0; j < 2 * n; j++) M[r][j] -= f * M[col][j];
+    }
+  }
+  return M.map(row => row.slice(n));
+}
+
+// Exact OLS Fit: X is n x k (column 0 = 1 for intercept), y is length n
+function fitOLS(X, y) {
+  const n = X.length;
+  const k = X[0].length;
+  const XtX = Array.from({ length: k }, () => Array(k).fill(0));
+  const Xty = Array(k).fill(0);
+
+  for (let i = 0; i < n; i++) {
+    for (let a = 0; a < k; a++) {
+      const xia = X[i][a];
+      Xty[a] += xia * y[i];
+      for (let b = a; b < k; b++) {
+        XtX[a][b] += xia * X[i][b];
+      }
+    }
+  }
+  for (let a = 0; a < k; a++) {
+    for (let b = 0; b < a; b++) XtX[a][b] = XtX[b][a];
+  }
+
+  const XtXinv = invertMatrix(XtX);
+  const beta = Array(k).fill(0);
+  for (let a = 0; a < k; a++) {
+    let s = 0;
+    for (let b = 0; b < k; b++) s += XtXinv[a][b] * Xty[b];
+    beta[a] = s;
+  }
+
+  const yhat = Array(n);
+  const resid = Array(n);
+  const yMean = mean(y);
+  let sse = 0, sst = 0;
+  for (let i = 0; i < n; i++) {
+    let pred = 0;
+    for (let a = 0; a < k; a++) pred += X[i][a] * beta[a];
+    yhat[i] = pred;
+    resid[i] = y[i] - pred;
+    sse += resid[i] * resid[i];
+    sst += (y[i] - yMean) * (y[i] - yMean);
+  }
+
+  const p = k - 1;
+  const dfE = Math.max(1, n - k);
+  const mse = sse / dfE;
+  const rmse = Math.sqrt(mse);
+  const r2 = sst > 1e-12 ? Math.max(0, 1 - sse / sst) : 0;
+  const adjR2 = n > k ? 1 - (1 - r2) * (n - 1) / dfE : r2;
+  const ssr = Math.max(0, sst - sse);
+  const fStat = p > 0 && mse > 1e-12 ? (ssr / p) / mse : 0;
+  const fP = p > 0 ? fPValue(fStat, p, dfE) : 1;
+
+  const se = Array(k), tStats = Array(k), pVals = Array(k);
+  for (let a = 0; a < k; a++) {
+    se[a] = Math.sqrt(Math.max(0, mse * XtXinv[a][a]));
+    tStats[a] = se[a] > 1e-12 ? beta[a] / se[a] : 0;
+    pVals[a] = tPValue(tStats[a], dfE);
+  }
+
+  // Exact VIFs for predictors 1..k-1
+  const vifs = Array(k).fill(1);
+  if (p >= 2) {
+    for (let j = 1; j < k; j++) {
+      const yj = X.map(row => row[j]);
+      const Xother = X.map(row => row.filter((_, idx) => idx !== j));
+      const sub = fitOLSBasicR2(Xother, yj);
+      vifs[j] = sub >= 0.9999 ? 999 : 1 / (1 - sub);
+    }
+  }
+
+  return { beta, yhat, resid, sse, sst, mse, rmse, r2, adjR2, fStat, fP, se, tStats, pVals, vifs, XtXinv, dfE, n, p };
+}
+
+function fitOLSBasicR2(X, y) {
+  const n = X.length, k = X[0].length;
+  const XtX = Array.from({ length: k }, () => Array(k).fill(0));
+  const Xty = Array(k).fill(0);
+  for (let i = 0; i < n; i++) {
+    for (let a = 0; a < k; a++) {
+      Xty[a] += X[i][a] * y[i];
+      for (let b = a; b < k; b++) XtX[a][b] += X[i][a] * X[i][b];
+    }
+  }
+  for (let a = 0; a < k; a++) for (let b = 0; b < a; b++) XtX[a][b] = XtX[b][a];
+  const inv = invertMatrix(XtX);
+  const beta = inv.map(row => row.reduce((s, v, j) => s + v * Xty[j], 0));
+  const ym = mean(y);
+  let sse = 0, sst = 0;
+  for (let i = 0; i < n; i++) {
+    let pr = 0;
+    for (let a = 0; a < k; a++) pr += X[i][a] * beta[a];
+    sse += (y[i] - pr) * (y[i] - pr);
+    sst += (y[i] - ym) * (y[i] - ym);
+  }
+  return sst > 1e-12 ? Math.max(0, Math.min(0.99999, 1 - sse / sst)) : 0;
+}
+
+function quadForm(vec, mat) {
+  let sum = 0;
+  for (let i = 0; i < vec.length; i++) {
+    let rowSum = 0;
+    for (let j = 0; j < vec.length; j++) rowSum += mat[i][j] * vec[j];
+    sum += vec[i] * rowSum;
+  }
+  return Math.max(0, sum);
+}
+
+/* ========================================================================== */
+/* GLOBAL STATE & UNIT SYSTEM (METRIC vs. INCHES/IMPERIAL)                    */
+/* ========================================================================== */
+let unitSystem = 'metric';
+
+function setUnitSystem(sys) {
+  unitSystem = sys;
+  document.getElementById('unitMetricBtn').classList.toggle('active', sys === 'metric');
+  document.getElementById('unitImperialBtn').classList.toggle('active', sys === 'imperial');
+  renderCorrelation();
+  renderSimple();
+  renderMulti();
+  renderPredictor();
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tabId ? 'true' : 'false'));
+  document.getElementById(tabId).classList.add('active');
+  if (tabId === 'tab-predict') renderPredictor();
+}
+
+function downloadCSV(filename, headers, rows) {
+  const csv = [headers.join(','), ...rows.map(r => r.map(v => typeof v === 'number' ? v.toFixed(6) : `"${v}"`).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ========================================================================== */
+/* SVG DRAWING HELPERS                                                        */
+/* ========================================================================== */
+function svgEl(tag, attrs = {}, text = '') {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== '') el.textContent = text;
+  return el;
+}
+
+function niceTicks(min, max, count = 5) {
+  if (max <= min) { max = min + 1; }
+  const range = max - min;
+  const rough = range / count;
+  const pow = Math.pow(10, Math.floor(Math.log10(rough)));
+  const norm = rough / pow;
+  const step = (norm <= 1.5 ? 1 : norm <= 3 ? 2 : norm <= 7 ? 5 : 10) * pow;
+  const start = Math.ceil(min / step) * step;
+  const ticks = [];
+  for (let v = start; v <= max + step * 0.001; v += step) {
+    ticks.push(Math.abs(v) < 1e-10 ? 0 : v);
+  }
+  return ticks;
+}
+
+function fmtAxis(v, decimals) {
+  if (decimals !== undefined) return v.toFixed(decimals);
+  if (Math.abs(v) >= 100) return v.toFixed(0);
+  if (Math.abs(v) >= 10) return v.toFixed(1);
+  if (Math.abs(v) >= 0.1) return v.toFixed(2);
+  if (Math.abs(v) === 0) return '0';
+  return v.toFixed(4);
+}
+
+/* ========================================================================== */
+/* MODULE 1: CORRELATION LAB                                                  */
+/* ========================================================================== */
+let corrPreset = 'linear';
+let corrSeed = 1042;
+let corrOutlierPos = { x: 88, y: 12 }; // Normalized 0..100 coordinates for draggable outlier
+let corrLastData = null;
+
+function setCorrPreset(preset) {
+  corrPreset = preset;
+  document.querySelectorAll('#corrPresetBtns .btn').forEach(b => b.classList.toggle('active-preset', b.dataset.preset === preset));
+  document.getElementById('corrLinearControls').style.display = preset === 'linear' ? 'block' : 'none';
+  document.getElementById('corrConfoundToggleWrap').style.display = preset === 'confound' ? 'block' : 'none';
+  document.getElementById('corrOutlierHint').style.display = preset === 'outlier' ? 'block' : 'none';
+  if (preset === 'outlier') corrOutlierPos = { x: 92, y: 92 };
+  renderCorrelation();
+}
+
+function resampleCorr() {
+  corrSeed = Math.floor(Math.random() * 100000);
+  renderCorrelation();
+}
+
+function generateCorrData() {
+  const rng = mulberry32(corrSeed);
+  const n = parseInt(document.getElementById('corrN').value, 10);
+  const noiseScale = parseFloat(document.getElementById('corrNoise').value);
+  const trueR = parseFloat(document.getElementById('corrTrueR').value);
+  const isImp = unitSystem === 'imperial';
+
+  let xLabel, yLabel, xUnit, yUnit, xDec = 1, yDec = 2;
+  const pts = [];
+
+  if (corrPreset === 'linear') {
+    xLabel = 'Machine Vibration'; xUnit = isImp ? 'in/s' : 'mm/s'; xDec = isImp ? 3 : 2;
+    yLabel = 'Bearing Race Flatness'; yUnit = isImp ? 'in' : 'µm'; yDec = isImp ? 5 : 2;
+    for (let i = 0; i < n; i++) {
+      const z1 = randn(rng);
+      const z2 = randn(rng);
+      const xRaw = 2.0 + 0.8 * z1; // mm/s
+      const yStd = trueR * z1 + Math.sqrt(Math.max(0.01, 1 - trueR * trueR)) * z2 * noiseScale;
+      const yRaw = 7.5 + 1.8 * yStd; // um
+      pts.push({
+        order: i + 1,
+        x: isImp ? xRaw / 25.4 : xRaw,
+        y: isImp ? yRaw / 25400 : yRaw,
+        group: 0
+      });
+    }
+  } else if (corrPreset === 'confound') {
+    xLabel = 'Shop Ambient Temp'; xUnit = isImp ? '°F' : '°C'; xDec = 1;
+    yLabel = 'Bearing Race Flatness'; yUnit = isImp ? 'in' : 'µm'; yDec = isImp ? 5 : 2;
+    const regimes = [
+      { name: 'Morning (Coolant 18°C)', xBase: 19, yBase: 5.5 },
+      { name: 'Midday (Coolant 23°C)', xBase: 23, yBase: 8.5 },
+      { name: 'Afternoon (Coolant 28°C)', xBase: 27, yBase: 11.5 }
+    ];
+    for (let i = 0; i < n; i++) {
+      const g = i % 3;
+      const xC = regimes[g].xBase + randn(rng) * 1.1 * noiseScale;
+      const yUm = regimes[g].yBase + randn(rng) * 0.9 * noiseScale; // ZERO within-group slope!
+      pts.push({
+        order: i + 1,
+        x: isImp ? xC * 1.8 + 32 : xC,
+        y: isImp ? yUm / 25400 : yUm,
+        group: g
+      });
+    }
+  } else if (corrPreset === 'autocorr') {
+    xLabel = 'Spindle Warm-Up Drift (Time Series A)'; xUnit = isImp ? '°F' : '°C'; xDec = 1;
+    yLabel = 'Tool Wear Flatness Drift (Time Series B)'; yUnit = isImp ? 'in' : 'µm'; yDec = isImp ? 5 : 2;
+    let xWalk = 22.0, yWalk = 5.0;
+    for (let i = 0; i < n; i++) {
+      xWalk += 0.14 + randn(rng) * 0.25 * noiseScale;
+      yWalk += 0.11 + randn(rng) * 0.22 * noiseScale;
+      pts.push({
+        order: i + 1,
+        x: isImp ? xWalk * 1.8 + 32 : xWalk,
+        y: isImp ? yWalk / 25400 : yWalk,
+        group: 0
+      });
+    }
+  } else if (corrPreset === 'nonlinear') {
+    xLabel = 'Spindle Speed'; xUnit = 'RPM'; xDec = 0;
+    yLabel = 'Sealing Surface Finish (Ra)'; yUnit = isImp ? 'µin' : 'µm'; yDec = isImp ? 1 : 2;
+    for (let i = 0; i < n; i++) {
+      const rpm = 800 + (i / (n - 1)) * 2400 + randn(rng) * 60;
+      const centered = (rpm - 2000) / 1000;
+      const raUm = 0.75 + 0.95 * centered * centered + randn(rng) * 0.14 * noiseScale;
+      pts.push({
+        order: i + 1,
+        x: rpm,
+        y: isImp ? raUm * 39.3701 : raUm,
+        group: 0
+      });
+    }
+  } else if (corrPreset === 'outlier') {
+    xLabel = 'Cutting Torque'; xUnit = isImp ? 'ft-lb' : 'N·m'; xDec = 1;
+    yLabel = 'Bushing Concentricity'; yUnit = isImp ? 'in' : 'µm'; yDec = isImp ? 5 : 2;
+    for (let i = 0; i < n - 1; i++) {
+      const xNm = 18 + randn(rng) * 2.4;
+      const yUm = 11 + randn(rng) * 1.8 * noiseScale; // Nearly uncorrelated cloud!
+      pts.push({
+        order: i + 1,
+        x: isImp ? xNm * 0.73756 : xNm,
+        y: isImp ? yUm / 25400 : yUm,
+        group: 0,
+        isOutlier: false
+      });
+    }
+    // Map normalized corrOutlierPos (0..100) into realistic domain
+    const xOutNm = 10 + (corrOutlierPos.x / 100) * 32;
+    const yOutUm = 4 + (corrOutlierPos.y / 100) * 26;
+    pts.push({
+      order: n,
+      x: isImp ? xOutNm * 0.73756 : xOutNm,
+      y: isImp ? yOutUm / 25400 : yOutUm,
+      group: 1,
+      isOutlier: true
+    });
+  }
+
+  return { pts, xLabel, yLabel, xUnit, yUnit, xDec, yDec };
+}
+
+function renderCorrelation() {
+  document.getElementById('corrTrueRVal').textContent = parseFloat(document.getElementById('corrTrueR').value).toFixed(2);
+  document.getElementById('corrNoiseVal').textContent = parseFloat(document.getElementById('corrNoise').value).toFixed(1) + 'x';
+  document.getElementById('corrNVal').textContent = document.getElementById('corrN').value;
+  const winPct = parseInt(document.getElementById('corrWindow').value, 10);
+  document.getElementById('corrWindowVal').textContent = winPct + '%';
+
+  const data = generateCorrData();
+  corrLastData = data;
+
+  // Apply range restriction window (center slice of X)
+  const xsAll = data.pts.map(p => p.x);
+  const xMinAll = Math.min(...xsAll), xMaxAll = Math.max(...xsAll);
+  const halfDrop = (1 - winPct / 100) / 2;
+  const xLo = xMinAll + (xMaxAll - xMinAll) * halfDrop;
+  const xHi = xMaxAll - (xMaxAll - xMinAll) * halfDrop;
+
+  const activePts = data.pts.filter(p => p.isOutlier || (p.x >= xLo && p.x <= xHi));
+  const xs = activePts.map(p => p.x);
+  const ys = activePts.map(p => p.y);
+  const r = pearsonR(xs, ys);
+  const r2 = r * r;
+  const df = Math.max(1, xs.length - 2);
+  const tStat = Math.abs(r) >= 0.9999 ? 999 : r * Math.sqrt(df / (1 - r * r));
+  const pVal = tPValue(tStat, df);
+
+  // Fit simple line for residuals & Durbin-Watson
+  const Xmat = xs.map(v => [1, v]);
+  const ols = fitOLS(Xmat, ys);
+  const dw = durbinWatson(ols.resid);
+
+  // Update KPIs
+  document.getElementById('kpiCorrR').textContent = r.toFixed(3);
+  document.getElementById('kpiCorrRSub').textContent = Math.abs(r) >= 0.7 ? 'Strong linear link' : Math.abs(r) >= 0.4 ? 'Moderate linear link' : 'Weak / no linear link';
+  document.getElementById('kpiCorrR2').textContent = (r2 * 100).toFixed(1) + '%';
+  document.getElementById('kpiCorrP').textContent = formatP(pVal);
+  document.getElementById('kpiCorrPSub').textContent = pVal < 0.05 ? 'Statistically significant (p < 0.05)' : 'Not significant (p ≥ 0.05)';
+  document.getElementById('kpiCorrDW').textContent = dw.toFixed(2);
+  const dwCard = document.getElementById('kpiCorrDWCard');
+  dwCard.className = 'kpi-card ' + (dw < 1.4 ? 'bad' : dw < 1.65 ? 'warn' : 'good');
+  document.getElementById('kpiCorrDWSub').textContent = dw < 1.4 ? 'ALERT: Strong Autocorrelation!' : dw < 1.65 ? 'Mild time-order drift' : 'Independent (healthy ≈ 2.0)';
+
+  // Diagnosis banner
+  const banner = document.getElementById('corrDiagnosisBanner');
+  if (corrPreset === 'confound') {
+    const rev = document.getElementById('corrRevealLurking').checked;
+    banner.className = 'callout ' + (rev ? 'bad' : 'warn');
+    banner.innerHTML = rev
+      ? `<strong>Lurking Variable Exposed!</strong> Inside each Coolant Temp regime, Shop Ambient Temp has <em>zero</em> effect on Flatness. The overall <em>r</em> = ${r.toFixed(2)} was entirely a confounding illusion—cooling the shop air wouldn't fix bearing flatness!`
+      : `<strong>Careful!</strong> Pearson's <em>r</em> = ${r.toFixed(2)} (<em>p</em> = ${formatP(pVal)}) looks convincing. Check <em>"Reveal Lurking Variable"</em> on the left to see why correlation does not prove causation.`;
+  } else if (corrPreset === 'autocorr') {
+    banner.className = 'callout bad';
+    banner.innerHTML = `<strong>Autocorrelation Trap (Durbin-Watson d = ${dw.toFixed(2)}):</strong> Two completely independent processes that both drift over time produce a fake correlation of <em>r</em> = ${r.toFixed(2)}! Standard p-values assume independent rows—always check the Lag-1 plot on the right.`;
+  } else if (corrPreset === 'nonlinear') {
+    banner.className = 'callout warn';
+    banner.innerHTML = `<strong>Non-Linearity Trap:</strong> There is a crystal-clear U-shaped optimal spindle speed (~2000 RPM), yet Pearson's <em>r</em> = ${r.toFixed(2)} tells you there is "no correlation" because <em>r</em> only detects <em>straight lines</em>. Always plot your data!`;
+  } else if (corrPreset === 'outlier') {
+    banner.className = 'callout warn';
+    banner.innerHTML = `<strong>Outlier Leverage Trap:</strong> The main cloud of parts has almost zero correlation, yet dragging the single red outlier changes <em>r</em> to <strong>${r.toFixed(2)}</strong> (<em>p</em> = ${formatP(pVal)}). One mis-typed gage reading can create a phantom correlation.`;
+  } else {
+    banner.className = 'callout ' + (winPct < 60 ? 'warn' : 'good');
+    banner.innerHTML = winPct < 60
+      ? `<strong>Range Restriction Effect (${winPct}% Window):</strong> Restricting the <em>X</em> range hides the true slope and shrinks <em>r</em> to <strong>${r.toFixed(2)}</strong>. Analyzing only "in-spec" production data often blinds engineers to real process relationships.`
+      : `<strong>Clean Linear Study:</strong> Observed <em>r</em> = <strong>${r.toFixed(2)}</strong> (<em>R</em>&sup2; = ${(r2 * 100).toFixed(1)}%). Try shrinking the <em>X-Range Window</em> or dropping <em>n</em> to 15 and clicking <em>New Sample</em> to see sampling noise.`;
+  }
+
+  drawCorrScatter(data, activePts, ols, xLo, xHi, winPct);
+  drawCorrLag(activePts, ols, data);
+}
+
+function drawCorrScatter(data, activePts, ols, xLo, xHi, winPct) {
+  const svg = document.getElementById('corrScatterSvg');
+  svg.innerHTML = '';
+  const W = 520, H = 265, pad = { l: 60, r: 20, t: 14, b: 40 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const allX = data.pts.map(p => p.x);
+  const allY = data.pts.map(p => p.y);
+  let xMin = Math.min(...allX), xMax = Math.max(...allX);
+  let yMin = Math.min(...allY), yMax = Math.max(...allY);
+  const xPad = (xMax - xMin) * 0.08 || 1;
+  const yPad = (yMax - yMin) * 0.1 || 1;
+  xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+
+  const sx = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+  const sy = v => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+  // Grid & axes
+  niceTicks(xMin, xMax, 5).forEach(t => {
+    const x = sx(t);
+    svg.appendChild(svgEl('line', { x1: x, y1: pad.t, x2: x, y2: pad.t + ph, stroke: '#e6decb', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#7a6a52', 'font-size': 10.5 }, fmtAxis(t, data.xDec)));
+  });
+  niceTicks(yMin, yMax, 5).forEach(t => {
+    const y = sy(t);
+    svg.appendChild(svgEl('line', { x1: pad.l, y1: y, x2: pad.l + pw, y2: y, stroke: '#e6decb', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('text', { x: pad.l - 7, y: y + 3.5, 'text-anchor': 'end', fill: '#7a6a52', 'font-size': 10.5 }, fmtAxis(t, data.yDec)));
+  });
+
+  // Shaded excluded regions if range restricted
+  if (winPct < 100) {
+    svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: Math.max(0, sx(xLo) - pad.l), height: ph, fill: 'rgba(139,94,42,0.09)' }));
+    svg.appendChild(svgEl('rect', { x: sx(xHi), y: pad.t, width: Math.max(0, pad.l + pw - sx(xHi)), height: ph, fill: 'rgba(139,94,42,0.09)' }));
+  }
+
+  svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: pw, height: ph, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1.2 }));
+
+  // Axis labels
+  svg.appendChild(svgEl('text', { x: pad.l + pw / 2, y: H - 8, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 11.5, 'font-weight': 700 }, `${data.xLabel} (${data.xUnit})`));
+  svg.appendChild(svgEl('text', { x: 15, y: pad.t + ph / 2, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 11.5, 'font-weight': 700, transform: `rotate(-90 15 ${pad.t + ph / 2})` }, `${data.yLabel} (${data.yUnit})`));
+
+  // Regression reference line
+  const xLine1 = Math.max(xMin, xLo), xLine2 = Math.min(xMax, xHi);
+  const yLine1 = ols.beta[0] + ols.beta[1] * xLine1;
+  const yLine2 = ols.beta[0] + ols.beta[1] * xLine2;
+  svg.appendChild(svgEl('line', {
+    x1: sx(xLine1), y1: sy(yLine1), x2: sx(xLine2), y2: sy(yLine2),
+    stroke: '#8b5e2a', 'stroke-width': 2.2, 'stroke-dasharray': '5 4'
+  }));
+
+  const revealLurking = corrPreset === 'confound' && document.getElementById('corrRevealLurking').checked;
+  const groupColors = ['#3b6998', '#5c7a5c', '#c8673a'];
+
+  // Within-group flat trendlines when lurking variable revealed
+  if (revealLurking) {
+    for (let g = 0; g < 3; g++) {
+      const gPts = activePts.filter(p => p.group === g);
+      if (gPts.length >= 3) {
+        const gOls = fitOLS(gPts.map(p => [1, p.x]), gPts.map(p => p.y));
+        const gx1 = Math.min(...gPts.map(p => p.x)), gx2 = Math.max(...gPts.map(p => p.x));
+        svg.appendChild(svgEl('line', {
+          x1: sx(gx1), y1: sy(gOls.beta[0] + gOls.beta[1] * gx1),
+          x2: sx(gx2), y2: sy(gOls.beta[0] + gOls.beta[1] * gx2),
+          stroke: groupColors[g], 'stroke-width': 2.5
+        }));
+      }
+    }
+  }
+
+  // Points
+  data.pts.forEach(p => {
+    const inWin = p.isOutlier || (p.x >= xLo && p.x <= xHi);
+    const fill = p.isOutlier ? '#D84426' : (revealLurking ? groupColors[p.group] : '#3b6998');
+    const c = svgEl('circle', {
+      cx: sx(p.x), cy: sy(p.y),
+      r: p.isOutlier ? 8.5 : 4.2,
+      fill,
+      opacity: inWin ? (p.isOutlier ? 0.95 : 0.78) : 0.18,
+      stroke: p.isOutlier ? '#2c2416' : '#faf7f2',
+      'stroke-width': p.isOutlier ? 2 : 0.9,
+      style: p.isOutlier ? 'cursor: grab;' : ''
+    });
+
+    if (p.isOutlier) {
+      c.addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        c.setPointerCapture(ev.pointerId);
+        const onMove = moveEv => {
+          const rect = svg.getBoundingClientRect();
+          const mx = ((moveEv.clientX - rect.left) / rect.width) * W;
+          const my = ((moveEv.clientY - rect.top) / rect.height) * H;
+          const nx = Math.max(0, Math.min(100, ((mx - pad.l) / pw) * 100));
+          const ny = Math.max(0, Math.min(100, (1 - (my - pad.t) / ph) * 100));
+          corrOutlierPos = { x: nx, y: ny };
+          renderCorrelation();
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+    }
+    svg.appendChild(c);
+  });
+
+  // Legend
+  const leg = document.getElementById('corrScatterLegend');
+  if (revealLurking) {
+    leg.innerHTML = `
+      <span class="legend-item"><span class="legend-dot" style="background:#3b6998;"></span>Coolant 18&deg;C</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#5c7a5c;"></span>Coolant 23&deg;C</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#c8673a;"></span>Coolant 28&deg;C</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a;"></span>Pooled (Misleading) Trend</span>`;
+  } else {
+    leg.innerHTML = `
+      <span class="legend-item"><span class="legend-dot" style="background:#3b6998;"></span>Observed Data</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#8b5e2a;"></span>Linear Trend (for r)</span>`;
+  }
+}
+
+function drawCorrLag(activePts, ols, data) {
+  const svg = document.getElementById('corrLagSvg');
+  svg.innerHTML = '';
+  const W = 520, H = 265, pad = { l: 58, r: 20, t: 14, b: 40 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  // Plot Lag-1 of Y: Y[t-1] vs Y[t]
+  const ys = activePts.map(p => p.y);
+  const lagX = ys.slice(0, -1);
+  const lagY = ys.slice(1);
+  const lagR = pearsonR(lagX, lagY);
+
+  document.getElementById('corrSecondTitle').textContent = `Lag-1 Autocorrelation Plot (r₁ = ${lagR.toFixed(2)})`;
+
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const dp = (hi - lo) * 0.1 || 1;
+  lo -= dp; hi += dp;
+
+  const sx = v => pad.l + ((v - lo) / (hi - lo)) * pw;
+  const sy = v => pad.t + ph - ((v - lo) / (hi - lo)) * ph;
+
+  niceTicks(lo, hi, 5).forEach(t => {
+    const x = sx(t), y = sy(t);
+    svg.appendChild(svgEl('line', { x1: x, y1: pad.t, x2: x, y2: pad.t + ph, stroke: '#e6decb', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('line', { x1: pad.l, y1: y, x2: pad.l + pw, y2: y, stroke: '#e6decb', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#7a6a52', 'font-size': 10.5 }, fmtAxis(t, data.yDec)));
+    svg.appendChild(svgEl('text', { x: pad.l - 7, y: y + 3.5, 'text-anchor': 'end', fill: '#7a6a52', 'font-size': 10.5 }, fmtAxis(t, data.yDec)));
+  });
+
+  svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: pw, height: ph, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1.2 }));
+  svg.appendChild(svgEl('line', { x1: sx(lo), y1: sy(lo), x2: sx(hi), y2: sy(hi), stroke: '#c8b89a', 'stroke-width': 1.3, 'stroke-dasharray': '4 4' }));
+
+  const ptColor = Math.abs(lagR) > 0.45 ? '#D84426' : '#5c7a5c';
+  for (let i = 0; i < lagX.length; i++) {
+    svg.appendChild(svgEl('circle', { cx: sx(lagX[i]), cy: sy(lagY[i]), r: 4, fill: ptColor, opacity: 0.78 }));
+  }
+
+  svg.appendChild(svgEl('text', { x: pad.l + pw / 2, y: H - 8, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 11.5, 'font-weight': 700 }, `Previous Part Y(t-1) (${data.yUnit})`));
+  svg.appendChild(svgEl('text', { x: 15, y: pad.t + ph / 2, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 11.5, 'font-weight': 700, transform: `rotate(-90 15 ${pad.t + ph / 2})` }, `Current Part Y(t) (${data.yUnit})`));
+
+  document.getElementById('corrLagLegend').innerHTML = Math.abs(lagR) > 0.45
+    ? `<span class="legend-item" style="color:#9c2b14;"><span class="legend-dot" style="background:#D84426;"></span>Tight diagonal = strong time-order dependence (autocorrelation)</span>`
+    : `<span class="legend-item" style="color:#355235;"><span class="legend-dot" style="background:#5c7a5c;"></span>Round cloud = consecutive parts are independent</span>`;
+}
+
+function exportCorrCSV() {
+  if (!corrLastData) return;
+  downloadCSV(
+    `correlation_${corrPreset}_${unitSystem}.csv`,
+    ['Order', `${corrLastData.xLabel} (${corrLastData.xUnit})`, `${corrLastData.yLabel} (${corrLastData.yUnit})`],
+    corrLastData.pts.map(p => [p.order, p.x, p.y])
+  );
+}
+
+/* ========================================================================== */
+/* MODULE 2: SIMPLE & POLYNOMIAL REGRESSION (1-FACTOR)                        */
+/* ========================================================================== */
+let simpleSeed = 2077;
+let simpleSwapped = false;
+let simpleLastData = null;
+
+function applySimpleScenario() {
+  const sc = document.getElementById('simpleScenario').value;
+  simpleSwapped = false;
+  document.getElementById('simpleSwapBtn').classList.remove('active-preset');
+  if (sc === 'wear') {
+    document.getElementById('simpleSlope').value = 1.2;
+    document.getElementById('simpleCurve').value = 0.6;
+    document.getElementById('simpleDegree').value = 1;
+  } else if (sc === 'feed') {
+    document.getElementById('simpleSlope').value = 1.4;
+    document.getElementById('simpleCurve').value = 0.0;
+    document.getElementById('simpleDegree').value = 1;
+  } else {
+    document.getElementById('simpleSlope').value = 0.0;
+    document.getElementById('simpleCurve').value = 1.8;
+    document.getElementById('simpleDegree').value = 2;
+  }
+  renderSimple();
+}
+
+function resampleSimple() {
+  simpleSeed = Math.floor(Math.random() * 100000);
+  renderSimple();
+}
+
+function toggleSimpleSwap() {
+  simpleSwapped = !simpleSwapped;
+  document.getElementById('simpleSwapBtn').classList.toggle('active-preset', simpleSwapped);
+  renderSimple();
+}
+
+function buildPolyRow(xNorm, deg) {
+  const row = [1];
+  let pow = 1;
+  for (let d = 1; d <= deg; d++) {
+    pow *= xNorm;
+    row.push(pow);
+  }
+  return row;
+}
+
+function renderSimple() {
+  const sc = document.getElementById('simpleScenario').value;
+  const slope = parseFloat(document.getElementById('simpleSlope').value);
+  const curve = parseFloat(document.getElementById('simpleCurve').value);
+  const noiseScale = parseFloat(document.getElementById('simpleNoise').value);
+  const n = parseInt(document.getElementById('simpleN').value, 10);
+  const deg = parseInt(document.getElementById('simpleDegree').value, 10);
+  const conf = parseFloat(document.getElementById('simpleConf').value);
+  const isImp = unitSystem === 'imperial';
+
+  document.getElementById('simpleSlopeVal').textContent = slope.toFixed(1);
+  document.getElementById('simpleCurveVal').textContent = curve.toFixed(1);
+  document.getElementById('simpleNoiseVal').textContent = noiseScale.toFixed(1) + 'x';
+  document.getElementById('simpleNVal').textContent = n;
+  const degNames = { 1: '1 (Linear)', 2: '2 (Quadratic)', 3: '3 (Cubic)', 4: '4 (Quartic)', 5: '5 (Overfit)', 6: '6 (Wild Overfit)' };
+  document.getElementById('simpleDegreeVal').textContent = degNames[deg];
+  document.getElementById('simpleConfVal').textContent = Math.round(conf * 100) + '%';
+
+  let xName, yName, xUnit, yUnit, xLoM, xHiM, yBaseM, ySpanM, xDec = 1, yDec = 2;
+  if (sc === 'wear') {
+    xName = 'Insert Tool Life'; xUnit = 'pcs'; xLoM = 50; xHiM = 500; xDec = 0;
+    yName = 'Bearing Race Flatness'; yUnit = isImp ? 'in' : 'µm'; yBaseM = 7.5; ySpanM = 2.6; yDec = isImp ? 5 : 2;
+  } else if (sc === 'feed') {
+    xName = 'Feed Rate'; xUnit = isImp ? 'IPR' : 'mm/rev'; xLoM = 0.05; xHiM = 0.35; xDec = isImp ? 4 : 2;
+    yName = 'Surface Finish (Ra)'; yUnit = isImp ? 'µin' : 'µm'; yBaseM = 1.25; ySpanM = 0.45; yDec = isImp ? 1 : 2;
+  } else {
+    xName = 'Spindle Speed'; xUnit = 'RPM'; xLoM = 800; xHiM = 3200; xDec = 0;
+    yName = 'Surface Finish (Ra)'; yUnit = isImp ? 'µin' : 'µm'; yBaseM = 0.95; ySpanM = 0.45; yDec = isImp ? 1 : 2;
+  }
+
+  const convX = v => (sc === 'feed' && isImp) ? v / 25.4 : v;
+  const convY = v => {
+    if (!isImp) return v;
+    return sc === 'wear' ? v / 25400 : v * 39.3701;
+  };
+
+  const rng = mulberry32(simpleSeed);
+  const pts = [];
+  const holdout = [];
+
+  const trueFnNorm = u => yBaseM + ySpanM * (slope * u + 0.85 * curve * (u * u - 0.33));
+
+  for (let i = 0; i < n; i++) {
+    const u = -1 + (2 * i) / (n - 1) + (rng() - 0.5) * 0.08;
+    const xM = xLoM + ((u + 1) / 2) * (xHiM - xLoM);
+    const yTrueM = trueFnNorm(u);
+    const yM = yTrueM + randn(rng) * (ySpanM * 0.35 * noiseScale);
+    pts.push({ x: convX(xM), y: convY(yM), yTrue: convY(yTrueM), order: i + 1 });
+  }
+  // 40 independent holdout parts from same physics to expose overfitting
+  for (let i = 0; i < 40; i++) {
+    const u = -1 + 2 * rng();
+    const xM = xLoM + ((u + 1) / 2) * (xHiM - xLoM);
+    const yM = trueFnNorm(u) + randn(rng) * (ySpanM * 0.35 * noiseScale);
+    holdout.push({ x: convX(xM), y: convY(yM) });
+  }
+
+  let dispXName = xName, dispYName = yName, dispXUnit = xUnit, dispYUnit = yUnit, dispXDec = xDec, dispYDec = yDec;
+  let workPts = pts.map(p => ({ x: p.x, y: p.y, yTrue: p.yTrue }));
+  let workHold = holdout.map(p => ({ x: p.x, y: p.y }));
+
+  if (simpleSwapped) {
+    [dispXName, dispYName] = [yName, xName];
+    [dispXUnit, dispYUnit] = [yUnit, xUnit];
+    [dispXDec, dispYDec] = [yDec, xDec];
+    workPts = pts.map(p => ({ x: p.y, y: p.x, yTrue: null }));
+    workHold = holdout.map(p => ({ x: p.y, y: p.x }));
+  }
+
+  simpleLastData = { pts: workPts, xName: dispXName, yName: dispYName, xUnit: dispXUnit, yUnit: dispYUnit };
+
+  // Normalize X to [-1, 1] for numerically stable polynomial inversion
+  const xs = workPts.map(p => p.x);
+  const ys = workPts.map(p => p.y);
+  const xMid = 0.5 * (Math.min(...xs) + Math.max(...xs));
+  const xHalf = Math.max(1e-9, 0.5 * (Math.max(...xs) - Math.min(...xs)));
+  const toNorm = x => (x - xMid) / xHalf;
+
+  const Xmat = xs.map(x => buildPolyRow(toNorm(x), deg));
+  const ols = fitOLS(Xmat, ys);
+
+  // Holdout RMSE
+  let holdSSE = 0;
+  workHold.forEach(p => {
+    const row = buildPolyRow(toNorm(p.x), deg);
+    const pred = row.reduce((s, v, j) => s + v * ols.beta[j], 0);
+    holdSSE += (p.y - pred) * (p.y - pred);
+  });
+  const holdRMSE = Math.sqrt(holdSSE / workHold.length);
+
+  // KPIs
+  document.getElementById('kpiSimpleR2').textContent = (ols.r2 * 100).toFixed(1) + '%';
+  document.getElementById('kpiSimpleAdjR2').textContent = (ols.adjR2 * 100).toFixed(1) + '%';
+  document.getElementById('kpiSimpleRMSE').textContent = `${ols.rmse.toFixed(dispYDec)} ${dispYUnit}`;
+  document.getElementById('kpiSimpleTestErr').textContent = `${holdRMSE.toFixed(dispYDec)} ${dispYUnit}`;
+  const overfitRatio = holdRMSE / Math.max(1e-9, ols.rmse);
+  const testCard = document.getElementById('kpiSimpleTestCard');
+  testCard.className = 'kpi-card ' + (overfitRatio > 1.28 ? 'bad' : overfitRatio > 1.12 ? 'warn' : 'good');
+  document.getElementById('kpiSimpleTestSub').textContent = overfitRatio > 1.28 ? 'Overfitting! Worse on new parts' : 'Generalizes cleanly to new parts';
+
+  // Equation box (for linear, show un-normalized direct equation; for polynomial, show centered X* form)
+  const eqBox = document.getElementById('simpleEqBox');
+  if (deg === 1) {
+    const b1 = ols.beta[1] / xHalf;
+    const b0 = ols.beta[0] - b1 * xMid;
+    const sign = b1 >= 0 ? '+' : '−';
+    eqBox.textContent = `Ŷ (${dispYName}) = ${b0.toFixed(dispYDec)} ${sign} ${Math.abs(b1).toFixed(dispYDec + 2)} × (${dispXName})`;
+  } else {
+    let eq = `Ŷ = ${ols.beta[0].toFixed(dispYDec)}`;
+    for (let d = 1; d <= deg; d++) {
+      const c = ols.beta[d];
+      eq += ` ${c >= 0 ? '+' : '−'} ${Math.abs(c).toFixed(dispYDec)}·z${d === 1 ? '' : '^' + d}`;
+    }
+    eq += `   [where z = (X − ${xMid.toFixed(dispXDec)}) / ${xHalf.toFixed(dispXDec)}]`;
+    eqBox.textContent = eq;
+  }
+
+  // Insight Banner
+  const ins = document.getElementById('simpleInsightBanner');
+  if (simpleSwapped) {
+    ins.className = 'callout info';
+    ins.innerHTML = `<strong>X &amp; Y Swapped!</strong> Notice the fitted equation is <em>not</em> the algebraic inverse of the original line. Regression minimizes vertical error in the <strong>dependent variable (Y)</strong>&mdash;so deciding which variable is the input (X) and which is the output (Y) changes the model.`;
+  } else if (deg >= 4 && overfitRatio > 1.2) {
+    ins.className = 'callout bad';
+    ins.innerHTML = `<strong>Overfitting Alert (Degree ${deg}):</strong> Training <em>R</em>&sup2; climbed to ${(ols.r2 * 100).toFixed(1)}%, but New-Part Holdout Error jumped to <strong>${holdRMSE.toFixed(dispYDec)} ${dispYUnit}</strong>! The polynomial is chasing random noise instead of true physics. Try enabling <em>Extrapolation Danger Zone</em> to see it blow up.`;
+  } else if (Math.abs(curve) >= 0.5 && deg === 1) {
+    ins.className = 'callout warn';
+    ins.innerHTML = `<strong>Underfitting Alert:</strong> The true process has curvature (&beta;<sub>2</sub> = ${curve.toFixed(1)}), but you are fitting a straight line (Degree 1). Look at the U-shaped pattern in the <strong>Residuals vs. Fitted</strong> plot below&mdash;bump the Fitted Polynomial Degree to <strong>2 (Quadratic)</strong> to fix it!`;
+  } else {
+    ins.className = 'callout good';
+    ins.innerHTML = `<strong>Healthy Fit:</strong> Overall <em>F</em> = ${ols.fStat.toFixed(1)} (<em>p</em> = ${formatP(ols.fP)}). Toggle <em>Confidence Interval</em> vs. <em>Prediction Interval</em> and adjust <em>Sample Size (n)</em> to watch how the mean band tightens while individual part spread stays bounded by process noise.`;
+  }
+
+  // Coefficient Table
+  const tbody = document.getElementById('simpleCoefBody');
+  tbody.innerHTML = '';
+  for (let d = 0; d <= deg; d++) {
+    let termName = d === 0 ? 'Intercept' : (deg === 1 ? dispXName : `z^${d} (Degree ${d})`);
+    let est = ols.beta[d], se = ols.se[d];
+    if (deg === 1) {
+      if (d === 1) { est = ols.beta[1] / xHalf; se = ols.se[1] / xHalf; }
+      else { est = ols.beta[0] - (ols.beta[1] / xHalf) * xMid; }
+    }
+    const sig = ols.pVals[d] < 0.05;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${termName}</strong></td>
+      <td>${est.toFixed(dispYDec + (d === 1 && deg === 1 ? 2 : 1))}</td>
+      <td>${se.toFixed(dispYDec + (d === 1 && deg === 1 ? 2 : 1))}</td>
+      <td>${ols.tStats[d].toFixed(2)}</td>
+      <td><span class="badge ${sig ? 'badge-good' : 'badge-muted'}">${formatP(ols.pVals[d])}</span></td>`;
+    tbody.appendChild(tr);
+  }
+
+  drawSimpleMain(workPts, ols, deg, conf, xMid, xHalf, dispXName, dispYName, dispXUnit, dispYUnit, dispXDec, dispYDec, convX, convY, xLoM, xHiM, trueFnNorm);
+  drawSimpleResiduals(ols, dispYUnit, dispYDec);
+}
+
+function drawSimpleMain(pts, ols, deg, conf, xMid, xHalf, xName, yName, xUnit, yUnit, xDec, yDec, convX, convY, xLoM, xHiM, trueFnNorm) {
+  const svg = document.getElementById('simpleMainSvg');
+  svg.innerHTML = '';
+  const W = 820, H = 285, pad = { l: 66, r: 22, t: 16, b: 42 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const showCI = document.getElementById('simpleShowCI').checked;
+  const showPI = document.getElementById('simpleShowPI').checked;
+  const showRes = document.getElementById('simpleShowRes').checked;
+  const showTrue = document.getElementById('simpleShowTrue').checked && !simpleSwapped;
+  const extrap = document.getElementById('simpleExtrap').checked;
+
+  const xs = pts.map(p => p.x);
+  const ys = pts.map(p => p.y);
+  const xDataMin = Math.min(...xs), xDataMax = Math.max(...xs);
+  const xSpan = xDataMax - xDataMin || 1;
+  const xMin = xDataMin - xSpan * 0.05;
+  const xMax = xDataMax + xSpan * (extrap ? 0.35 : 0.05);
+
+  const tCrit = tCritical(conf, ols.dfE);
+  const steps = 110;
+  const curvePts = [];
+  for (let i = 0; i <= steps; i++) {
+    const xv = xMin + (i / steps) * (xMax - xMin);
+    const z = (xv - xMid) / xHalf;
+    const row = buildPolyRow(z, deg);
+    const yhat = row.reduce((s, v, j) => s + v * ols.beta[j], 0);
+    const h = quadForm(row, ols.XtXinv);
+    const ciHalf = tCrit * Math.sqrt(ols.mse * h);
+    const piHalf = tCrit * Math.sqrt(ols.mse * (1 + h));
+    curvePts.push({ x: xv, y: yhat, ciLo: yhat - ciHalf, ciHi: yhat + ciHalf, piLo: yhat - piHalf, piHi: yhat + piHalf });
+  }
+
+  let yMin = Math.min(...ys), yMax = Math.max(...ys);
+  // Expand Y bounds gently using in-range PI, clamp crazy extrapolation spikes
+  const inRange = curvePts.filter(c => c.x <= xDataMax);
+  yMin = Math.min(yMin, ...inRange.map(c => showPI ? c.piLo : c.ciLo));
+  yMax = Math.max(yMax, ...inRange.map(c => showPI ? c.piHi : c.ciHi));
+  const yPad = (yMax - yMin) * 0.12 || 1;
+  yMin -= yPad; yMax += yPad;
+
+  const sx = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+  const sy = v => {
+    const clamped = Math.max(yMin - (yMax - yMin) * 0.3, Math.min(yMax + (yMax - yMin) * 0.3, v));
+    return pad.t + ph - ((clamped - yMin) / (yMax - yMin)) * ph;
+  };
+
+  // Clip path for plot area
+  const defs = svgEl('defs');
+  const clip = svgEl('clipPath', { id: 'simpleClip' });
+  clip.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: pw, height: ph }));
+  defs.appendChild(clip);
+  svg.appendChild(defs);
+
+  // Grid
+  niceTicks(xMin, xMax, 7).forEach(t => {
+    const x = sx(t);
+    svg.appendChild(svgEl('line', { x1: x, y1: pad.t, x2: x, y2: pad.t + ph, stroke: '#e6decb', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('text', { x, y: pad.t + ph + 16, 'text-anchor': 'middle', fill: '#7a6a52', 'font-size': 10.5 }, fmtAxis(t, xDec)));
+  });
+  niceTicks(yMin, yMax, 5).forEach(t => {
+    const y = sy(t);
+    svg.appendChild(svgEl('line', { x1: pad.l, y1: y, x2: pad.l + pw, y2: y, stroke: '#e6decb', 'stroke-width': 1 }));
+    svg.appendChild(svgEl('text', { x: pad.l - 8, y: y + 3.5, 'text-anchor': 'end', fill: '#7a6a52', 'font-size': 10.5 }, fmtAxis(t, yDec)));
+  });
+
+  const g = svgEl('g', { 'clip-path': 'url(#simpleClip)' });
+
+  if (extrap) {
+    const exX = sx(xDataMax);
+    g.appendChild(svgEl('rect', { x: exX, y: pad.t, width: pad.l + pw - exX, height: ph, fill: 'rgba(216,68,38,0.08)' }));
+    g.appendChild(svgEl('line', { x1: exX, y1: pad.t, x2: exX, y2: pad.t + ph, stroke: '#D84426', 'stroke-dasharray': '4 3', 'stroke-width': 1.2 }));
+    g.appendChild(svgEl('text', { x: exX + 6, y: pad.t + 16, fill: '#9c2b14', 'font-size': 10.5, 'font-weight': 800 }, 'EXTRAPOLATION ZONE'));
+  }
+
+  // CI Shaded Band
+  if (showCI) {
+    const poly = [
+      ...curvePts.map(c => `${sx(c.x).toFixed(1)},${sy(c.ciHi).toFixed(1)}`),
+      ...curvePts.slice().reverse().map(c => `${sx(c.x).toFixed(1)},${sy(c.ciLo).toFixed(1)}`)
+    ].join(' ');
+    g.appendChild(svgEl('polygon', { points: poly, fill: 'rgba(92,122,92,0.28)', stroke: 'none' }));
+  }
+
+  // PI Dashed Lines
+  if (showPI) {
+    const hiPath = curvePts.map((c, i) => `${i === 0 ? 'M' : 'L'}${sx(c.x).toFixed(1)},${sy(c.piHi).toFixed(1)}`).join(' ');
+    const loPath = curvePts.map((c, i) => `${i === 0 ? 'M' : 'L'}${sx(c.x).toFixed(1)},${sy(c.piLo).toFixed(1)}`).join(' ');
+    g.appendChild(svgEl('path', { d: hiPath, fill: 'none', stroke: '#c8673a', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }));
+    g.appendChild(svgEl('path', { d: loPath, fill: 'none', stroke: '#c8673a', 'stroke-width': 1.6, 'stroke-dasharray': '6 4' }));
+  }
+
+  // True Physics Curve
+  if (showTrue) {
+    const tPath = [];
+    for (let i = 0; i <= 80; i++) {
+      const u = -1 + (i / 80) * (extrap ? 2.7 : 2.0);
+      const xm = xLoM + ((u + 1) / 2) * (xHiM - xLoM);
+      const ym = trueFnNorm(u);
+      tPath.push(`${i === 0 ? 'M' : 'L'}${sx(convX(xm)).toFixed(1)},${sy(convY(ym)).toFixed(1)}`);
+    }
+    g.appendChild(svgEl('path', { d: tPath.join(' '), fill: 'none', stroke: '#6b4c8a', 'stroke-width': 2.2, 'stroke-dasharray': '3 3' }));
+  }
+
+  // Vertical Residuals
+  if (showRes) {
+    pts.forEach((p, idx) => {
+      g.appendChild(svgEl('line', {
+        x1: sx(p.x), y1: sy(p.y), x2: sx(p.x), y2: sy(ols.yhat[idx]),
+        stroke: '#D84426', 'stroke-width': 1.1, opacity: 0.65
+      }));
+    });
+  }
+
+  // Fitted Curve
+  const fitPath = curvePts.map((c, i) => `${i === 0 ? 'M' : 'L'}${sx(c.x).toFixed(1)},${sy(c.y).toFixed(1)}`).join(' ');
+  g.appendChild(svgEl('path', { d: fitPath, fill: 'none', stroke: '#8b5e2a', 'stroke-width': 2.8 }));
+
+  // Data points
+  pts.forEach(p => {
+    g.appendChild(svgEl('circle', { cx: sx(p.x), cy: sy(p.y), r: 4.1, fill: '#3b6998', opacity: 0.82, stroke: '#faf7f2', 'stroke-width': 0.8 }));
+  });
+
+  svg.appendChild(g);
+  svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: pw, height: ph, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1.2 }));
+
+  svg.appendChild(svgEl('text', { x: pad.l + pw / 2, y: H - 8, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 12, 'font-weight': 700 }, `${xName} (${xUnit}) — Independent (X)`));
+  svg.appendChild(svgEl('text', { x: 16, y: pad.t + ph / 2, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 12, 'font-weight': 700, transform: `rotate(-90 16 ${pad.t + ph / 2})` }, `${yName} (${yUnit}) — Dependent (Y)`));
+}
+
+function drawSimpleResiduals(ols, yUnit, yDec) {
+  const svg = document.getElementById('simpleResSvg');
+  svg.innerHTML = '';
+  const W = 420, H = 190, pad = { l: 56, r: 16, t: 12, b: 34 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const xMin = Math.min(...ols.yhat), xMax = Math.max(...ols.yhat);
+  const rMax = Math.max(...ols.resid.map(Math.abs)) * 1.15 || 1;
+  const sx = v => pad.l + ((v - xMin) / Math.max(1e-9, xMax - xMin)) * pw;
+  const sy = v => pad.t + ph - ((v + rMax) / (2 * rMax)) * ph;
+
+  svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: pw, height: ph, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1.1 }));
+  svg.appendChild(svgEl('line', { x1: pad.l, y1: sy(0), x2: pad.l + pw, y2: sy(0), stroke: '#8b5e2a', 'stroke-dasharray': '4 3', 'stroke-width': 1.4 }));
+
+  niceTicks(-rMax, rMax, 4).forEach(t => {
+    svg.appendChild(svgEl('text', { x: pad.l - 6, y: sy(t) + 3.5, 'text-anchor': 'end', fill: '#7a6a52', 'font-size': 9.5 }, fmtAxis(t, yDec)));
+  });
+
+  for (let i = 0; i < ols.yhat.length; i++) {
+    svg.appendChild(svgEl('circle', { cx: sx(ols.yhat[i]), cy: sy(ols.resid[i]), r: 3.6, fill: '#5c7a5c', opacity: 0.78 }));
+  }
+
+  svg.appendChild(svgEl('text', { x: pad.l + pw / 2, y: H - 8, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 10.5, 'font-weight': 700 }, `Fitted Value Ŷ (${yUnit})`));
+  svg.appendChild(svgEl('text', { x: 14, y: pad.t + ph / 2, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 10.5, 'font-weight': 700, transform: `rotate(-90 14 ${pad.t + ph / 2})` }, `Residual (${yUnit})`));
+}
+
+function exportSimpleCSV() {
+  if (!simpleLastData) return;
+  downloadCSV(
+    `simple_regression_${unitSystem}.csv`,
+    [`${simpleLastData.xName} (${simpleLastData.xUnit})`, `${simpleLastData.yName} (${simpleLastData.yUnit})`],
+    simpleLastData.pts.map(p => [p.x, p.y])
+  );
+}
+
+/* ========================================================================== */
+/* MODULE 3: MULTIPLE REGRESSION LAB (8 LINEAR PREDICTORS)                    */
+/* ========================================================================== */
+const MULTI_VARS = [
+  { id: 'vib',     name: 'Machine Vibration',   mUnit: 'mm/s',   iUnit: 'in/s',  mMin: 0.5,  mMax: 5.0,  mBase: 2.2,  mSD: 0.9,  toImp: v => v / 25.4,          fromImp: v => v * 25.4,          mDec: 2, iDec: 3 },
+  { id: 'noise',   name: 'Machine Noise Level', mUnit: 'dBA',    iUnit: 'dBA',   mMin: 68,   mMax: 92,   mBase: 78,   mSD: 4.5,  toImp: v => v,                 fromImp: v => v,                 mDec: 1, iDec: 1 },
+  { id: 'temp',    name: 'Machine Temperature', mUnit: '°C',     iUnit: '°F',    mMin: 18,   mMax: 42,   mBase: 28,   mSD: 4.5,  toImp: v => v * 1.8 + 32,      fromImp: v => (v - 32) / 1.8,    mDec: 1, iDec: 1 },
+  { id: 'insert',  name: 'Tool Insert Life',    mUnit: 'pcs',    iUnit: 'pcs',   mMin: 10,   mMax: 500,  mBase: 220,  mSD: 110,  toImp: v => v,                 fromImp: v => v,                 mDec: 0, iDec: 0 },
+  { id: 'feed',    name: 'Feed Rate',           mUnit: 'mm/rev', iUnit: 'IPR',   mMin: 0.05, mMax: 0.35, mBase: 0.18, mSD: 0.06, toImp: v => v / 25.4,          fromImp: v => v * 25.4,          mDec: 3, iDec: 4 },
+  { id: 'speed',   name: 'Spindle Speed',       mUnit: 'RPM',    iUnit: 'RPM',   mMin: 800,  mMax: 3200, mBase: 1900, mSD: 480,  toImp: v => v,                 fromImp: v => v,                 mDec: 0, iDec: 0 },
+  { id: 'torque',  name: 'Tool Torque',         mUnit: 'N·m',    iUnit: 'ft-lb', mMin: 8,    mMax: 36,   mBase: 20,   mSD: 5.5,  toImp: v => v * 0.737562,      fromImp: v => v / 0.737562,      mDec: 1, iDec: 1 },
+  { id: 'coolant', name: 'Coolant Pressure',    mUnit: 'bar',    iUnit: 'PSI',   mMin: 2.0,  mMax: 10.0, mBase: 6.0,  mSD: 1.6,  toImp: v => v * 14.5038,       fromImp: v => v / 14.5038,       mDec: 1, iDec: 1 }
+];
+
+const MULTI_RESPONSES = {
+  flatness: {
+    name: 'Bearing Race Flatness',
+    mUnit: 'µm', iUnit: 'in', mDec: 2, iDec: 5,
+    uslM: 12.0, baseM: 8.2, noiseM: 0.75,
+    toImp: v => v / 25400, fromImp: v => v * 25400,
+    // True metric slopes per 1 SD (converted to raw metric slopes in generator)
+    defaultTrueSD: { vib: 1.85, noise: 0, temp: 1.35, insert: 1.15, feed: 0.45, speed: 0, torque: 0, coolant: -0.65 }
+  },
+  concentricity: {
+    name: 'Bushing ID/OD Concentricity',
+    mUnit: 'µm', iUnit: 'in', mDec: 2, iDec: 5,
+    uslM: 25.0, baseM: 16.5, noiseM: 1.4,
+    toImp: v => v / 25400, fromImp: v => v * 25400,
+    defaultTrueSD: { vib: 2.9, noise: 0, temp: 0.9, insert: 1.6, feed: 0, speed: -0.95, torque: 2.2, coolant: 0 }
+  },
+  finish: {
+    name: 'Sealing Surface Finish (Ra)',
+    mUnit: 'µm', iUnit: 'µin', mDec: 2, iDec: 1,
+    uslM: 1.60, baseM: 1.18, noiseM: 0.11,
+    toImp: v => v * 39.3701, fromImp: v => v / 39.3701,
+    defaultTrueSD: { vib: 0.16, noise: 0, temp: 0, insert: 0.21, feed: 0.28, speed: -0.14, torque: 0, coolant: -0.10 }
+  }
+};
+
+let multiMode = 'sandbox';
+let multiSeed = 4099;
+let multiActiveMask = [true, true, true, true, true, true, true, true];
+let multiTrueSD = { ...MULTI_RESPONSES.flatness.defaultTrueSD };
+let multiDatasetM = []; // Stored in metric; converted on-the-fly for display & OLS
+let multiLastFit = null;
+let predSettingsM = {};
+let predConfirmPartsM = null;
+
+function initPredBaseline() {
+  MULTI_VARS.forEach(v => { predSettingsM[v.id] = v.mBase; });
+  predConfirmPartsM = null;
+}
+
+function setMultiMode(mode) {
+  multiMode = mode;
+  document.getElementById('multiModeSandbox').classList.toggle('active-preset', mode === 'sandbox');
+  document.getElementById('multiModeDetective').classList.toggle('active-preset', mode === 'detective');
+  document.getElementById('multiSandboxParams').style.display = mode === 'sandbox' ? 'block' : 'none';
+  document.getElementById('multiDetectivePanel').style.display = mode === 'detective' ? 'block' : 'none';
+  document.getElementById('detectiveResultBox').innerHTML = '';
+  if (mode === 'detective') {
+    newDetectiveCase();
+  } else {
+    const resp = MULTI_RESPONSES[document.getElementById('multiResponse').value];
+    multiTrueSD = { ...resp.defaultTrueSD };
+    regenerateMultiData(false);
+  }
+}
+
+function changeMultiResponse() {
+  const key = document.getElementById('multiResponse').value;
+  document.getElementById('detectiveYName').textContent = MULTI_RESPONSES[key].name;
+  predConfirmPartsM = null;
+  if (multiMode === 'detective') {
+    newDetectiveCase();
+  } else {
+    multiTrueSD = { ...MULTI_RESPONSES[key].defaultTrueSD };
+    regenerateMultiData(false);
+  }
+}
+
+function newDetectiveCase() {
+  multiSeed = Math.floor(Math.random() * 100000);
+  const rng = mulberry32(multiSeed + 7);
+  const resp = MULTI_RESPONSES[document.getElementById('multiResponse').value];
+  const scale = resp.noiseM * 2.2;
+  // Always pick 3 or 4 true physical drivers (never 'noise' so multicollinearity stays a realistic trap!)
+  const candidates = ['vib', 'temp', 'insert', 'feed', 'speed', 'torque', 'coolant'];
+  for (let i = candidates.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  const numTrue = rng() > 0.5 ? 4 : 3;
+  const chosen = new Set(candidates.slice(0, numTrue));
+  // Ensure 'vib' is often in chosen so Noise acts as a correlated symptom trap
+  if (rng() > 0.25) chosen.add('vib');
+  multiTrueSD = {};
+  MULTI_VARS.forEach(v => {
+    if (chosen.has(v.id)) {
+      const sign = v.id === 'coolant' || v.id === 'speed' ? -1 : 1;
+      multiTrueSD[v.id] = sign * scale * (0.75 + rng() * 0.9);
+    } else {
+      multiTrueSD[v.id] = 0;
+    }
+  });
+  multiActiveMask = Array(8).fill(true);
+  document.getElementById('detectiveResultBox').innerHTML = '';
+  regenerateMultiData(false);
+}
+
+function regenerateMultiData(newSeed = false) {
+  if (newSeed) multiSeed = Math.floor(Math.random() * 100000);
+  const n = multiMode === 'detective' ? 110 : parseInt(document.getElementById('multiN').value, 10);
+  const noiseMult = multiMode === 'detective' ? 0.85 : parseFloat(document.getElementById('multiNoise').value);
+  const collin = (multiMode === 'detective' ? 88 : parseInt(document.getElementById('multiCollin').value, 10)) / 100;
+
+  document.getElementById('multiNVal').textContent = n;
+  document.getElementById('multiNoiseVal').textContent = noiseMult.toFixed(1) + 'x';
+  document.getElementById('multiCollinVal').textContent = Math.round(collin * 100) + '%';
+
+  const resp = MULTI_RESPONSES[document.getElementById('multiResponse').value];
+  const rng = mulberry32(multiSeed);
+  multiDatasetM = [];
+
+  for (let i = 0; i < n; i++) {
+    const z = {};
+    MULTI_VARS.forEach(v => { z[v.id] = randn(rng); });
+    // Couple machine noise level to machine vibration!
+    z.noise = collin * z.vib + Math.sqrt(Math.max(0.005, 1 - collin * collin)) * z.noise;
+
+    const row = {};
+    let yM = resp.baseM;
+    MULTI_VARS.forEach(v => {
+      const val = Math.max(v.mMin, Math.min(v.mMax, v.mBase + z[v.id] * v.mSD));
+      row[v.id] = val;
+      const zActual = (val - v.mBase) / v.mSD;
+      yM += (multiTrueSD[v.id] || 0) * zActual;
+    });
+    yM += randn(rng) * resp.noiseM * noiseMult;
+    row.y = Math.max(resp.baseM * 0.12, yM);
+    multiDatasetM.push(row);
+  }
+  predConfirmPartsM = null;
+  renderMulti();
+}
+
+function selectAllMultiVars(state) {
+  multiActiveMask = Array(8).fill(state);
+  renderMulti();
+}
+
+function autoPruneMultiVars() {
+  if (!multiLastFit) return;
+  let worstIdx = -1, worstP = 0.05;
+  multiLastFit.activeIndices.forEach((varIdx, k) => {
+    const p = multiLastFit.ols.pVals[k + 1];
+    if (p > worstP) { worstP = p; worstIdx = varIdx; }
+  });
+  if (worstIdx >= 0 && multiLastFit.activeIndices.length > 1) {
+    multiActiveMask[worstIdx] = false;
+    renderMulti();
+  }
+}
+
+function toggleMultiVar(idx) {
+  const activeCount = multiActiveMask.filter(Boolean).length;
+  if (multiActiveMask[idx] && activeCount <= 1) return; // keep at least 1 variable
+  multiActiveMask[idx] = !multiActiveMask[idx];
+  renderMulti();
+}
+
+function renderMulti() {
+  const respKey = document.getElementById('multiResponse').value;
+  const resp = MULTI_RESPONSES[respKey];
+  const isImp = unitSystem === 'imperial';
+  const yUnit = isImp ? resp.iUnit : resp.mUnit;
+  const yDec = isImp ? resp.iDec : resp.mDec;
+
+  const activeIndices = [];
+  multiActiveMask.forEach((on, idx) => { if (on) activeIndices.push(idx); });
+
+  // Build X and y in currently selected unit system
+  const X = multiDatasetM.map(r => {
+    const row = [1];
+    activeIndices.forEach(idx => {
+      const v = MULTI_VARS[idx];
+      row.push(isImp ? v.toImp(r[v.id]) : r[v.id]);
+    });
+    return row;
+  });
+  const y = multiDatasetM.map(r => isImp ? resp.toImp(r.y) : r.y);
+  const ols = fitOLS(X, y);
+
+  multiLastFit = { ols, activeIndices, respKey, y, isImp, yUnit, yDec };
+
+  // Build variable checkbox list
+  const listEl = document.getElementById('multiVarList');
+  listEl.innerHTML = '';
+  MULTI_VARS.forEach((v, idx) => {
+    const on = multiActiveMask[idx];
+    const kPos = activeIndices.indexOf(idx);
+    let badgeHtml = '<span class="badge badge-muted">Excluded</span>';
+    if (on && kPos >= 0) {
+      const p = ols.pVals[kPos + 1];
+      const vif = ols.vifs[kPos + 1];
+      if (vif >= 5) badgeHtml = `<span class="badge badge-bad">VIF ${vif.toFixed(1)}</span>`;
+      else if (p < 0.05) badgeHtml = `<span class="badge badge-good">p ${formatP(p)}</span>`;
+      else badgeHtml = `<span class="badge badge-warn">p ${formatP(p)}</span>`;
+    }
+    const item = document.createElement('label');
+    item.className = 'var-item' + (on ? '' : ' excluded');
+    item.innerHTML = `
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleMultiVar(${idx})" />
+      <div><span class="var-name">X<sub>${idx + 1}</sub>: ${v.name}</span> <span class="var-unit">(${isImp ? v.iUnit : v.mUnit})</span></div>
+      ${badgeHtml}`;
+    listEl.appendChild(item);
+  });
+
+  // KPIs
+  document.getElementById('kpiMultiR2').textContent = (ols.r2 * 100).toFixed(1) + '%';
+  document.getElementById('kpiMultiAdjR2').textContent = (ols.adjR2 * 100).toFixed(1) + '%';
+  document.getElementById('kpiMultiRMSE').textContent = `${ols.rmse.toFixed(yDec)} ${yUnit}`;
+  const maxVif = Math.max(1, ...ols.vifs.slice(1));
+  document.getElementById('kpiMultiMaxVif').textContent = maxVif >= 100 ? '>100' : maxVif.toFixed(1);
+  const vifCard = document.getElementById('kpiMultiVifCard');
+  vifCard.className = 'kpi-card ' + (maxVif >= 10 ? 'bad' : maxVif >= 5 ? 'warn' : 'good');
+  document.getElementById('kpiMultiVifSub').textContent = maxVif >= 5 ? 'High multicollinearity!' : 'Healthy independence (<5)';
+
+  document.getElementById('multiFStatLabel').textContent = `Overall F(${ols.p}, ${ols.dfE}) = ${ols.fStat.toFixed(2)}, p = ${formatP(ols.fP)}`;
+
+  // Equation box
+  let eq = `Ŷ (${resp.name}) = ${ols.beta[0].toFixed(yDec)}`;
+  activeIndices.forEach((varIdx, k) => {
+    const b = ols.beta[k + 1];
+    const v = MULTI_VARS[varIdx];
+    const dec = Math.abs(b) < 0.001 ? 5 : Math.abs(b) < 0.1 ? 4 : 3;
+    eq += ` ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(dec)}·(${v.name})`;
+  });
+  document.getElementById('multiEqBox').textContent = eq;
+
+  // Insight banner
+  const ins = document.getElementById('multiInsightBanner');
+  const nonSigCount = activeIndices.filter((_, k) => ols.pVals[k + 1] >= 0.05).length;
+  if (maxVif >= 5) {
+    ins.className = 'callout bad';
+    ins.innerHTML = `<strong>Multicollinearity Alert (Max VIF = ${maxVif.toFixed(1)}):</strong> <em>Machine Vibration</em> and <em>Machine Noise Level</em> are strongly correlated! Notice how their standard errors inflate and their p-values weaken. Uncheck <em>Machine Noise Level</em> (a symptom, not a root cause) and watch Vibration's p-value and VIF snap into focus.`;
+  } else if (nonSigCount > 0) {
+    ins.className = 'callout warn';
+    ins.innerHTML = `<strong>${nonSigCount} Nonsignificant Term(s) Remaining:</strong> Keeping noise variables (<em>p</em> &ge; 0.05) hurts <strong>Adjusted R&sup2;</strong> and adds uncertainty to predictions. Try unchecking the highest p-value variable (or click <em>Auto-Prune</em> one step at a time).`;
+  } else {
+    ins.className = 'callout good';
+    ins.innerHTML = `<strong>Clean, Parsimonious Model!</strong> Every included predictor is statistically significant (<em>p</em> &lt; 0.05) with low multicollinearity (Max VIF = ${maxVif.toFixed(1)}). Click <strong>Send Model to Predictor &rarr;</strong> to use this equation to dial in the machine!`;
+  }
+
+  // Table
+  const tbody = document.getElementById('multiCoefBody');
+  tbody.innerHTML = '';
+  const trInt = document.createElement('tr');
+  trInt.innerHTML = `
+    <td><strong>Intercept (&beta;<sub>0</sub>)</strong></td>
+    <td>${ols.beta[0].toFixed(yDec + 1)}</td>
+    <td>${ols.se[0].toFixed(yDec + 1)}</td>
+    <td>${ols.tStats[0].toFixed(2)}</td>
+    <td>${formatP(ols.pVals[0])}</td>
+    <td>&mdash;</td>
+    <td><span class="badge badge-muted">Baseline</span></td>`;
+  tbody.appendChild(trInt);
+
+  activeIndices.forEach((varIdx, k) => {
+    const v = MULTI_VARS[varIdx];
+    const b = ols.beta[k + 1], se = ols.se[k + 1], t = ols.tStats[k + 1], p = ols.pVals[k + 1], vif = ols.vifs[k + 1];
+    const dec = Math.abs(b) < 0.001 ? 5 : Math.abs(b) < 0.1 ? 4 : 3;
+    let status = p < 0.05 ? '<span class="badge badge-good">Significant</span>' : '<span class="badge badge-muted">Noise / Drop?</span>';
+    if (vif >= 5) status = '<span class="badge badge-bad">Collinear (VIF&ge;5)</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>X<sub>${varIdx + 1}</sub>: ${v.name}</strong> <span style="color:#7a6a52;">(${isImp ? v.iUnit : v.mUnit})</span></td>
+      <td>${b.toFixed(dec)}</td>
+      <td>${se.toFixed(dec)}</td>
+      <td>${t.toFixed(2)}</td>
+      <td><span class="badge ${p < 0.05 ? 'badge-good' : 'badge-warn'}">${formatP(p)}</span></td>
+      <td style="font-weight:700;color:${vif >= 5 ? '#9c2b14' : '#355235'};">${vif.toFixed(2)}</td>
+      <td>${status}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  drawMultiActual(y, ols.yhat, isImp ? resp.toImp(resp.uslM) : resp.uslM, yUnit, yDec);
+  drawMultiPareto(activeIndices, ols);
+  renderMultiDataTable(resp, isImp, yUnit, yDec, y, ols);
+}
+
+function renderMultiDataTable(resp, isImp, yUnit, yDec, y, ols) {
+  const usl = isImp ? resp.toImp(resp.uslM) : resp.uslM;
+  const oosCount = y.filter(val => val > usl).length;
+  document.getElementById('multiDataCountLabel').textContent =
+    `${multiDatasetM.length} parts (${oosCount} out of spec > ${usl.toFixed(yDec)} ${yUnit}) • Excluded inputs dimmed`;
+
+  const thead = document.getElementById('multiDataHead');
+  const shortNames = ['Vib', 'Noise', 'Temp', 'Insert', 'Feed', 'Speed', 'Torque', 'Coolant'];
+  let headHtml = '<tr><th>Part</th>';
+  MULTI_VARS.forEach((v, idx) => {
+    const cls = multiActiveMask[idx] ? '' : ' class="col-excluded"';
+    headHtml += `<th${cls} title="${v.name}">X<sub>${idx + 1}</sub> ${shortNames[idx]}<br/><span style="font-weight:500;font-size:9.5px;text-transform:none;">(${isImp ? v.iUnit : v.mUnit})</span></th>`;
+  });
+  headHtml += `<th>Actual Y<br/><span style="font-weight:500;font-size:9.5px;text-transform:none;">(${yUnit})</span></th>`;
+  headHtml += `<th>Pred Ŷ<br/><span style="font-weight:500;font-size:9.5px;text-transform:none;">(${yUnit})</span></th>`;
+  headHtml += `<th>Resid<br/><span style="font-weight:500;font-size:9.5px;text-transform:none;">(${yUnit})</span></th></tr>`;
+  thead.innerHTML = headHtml;
+
+  const tbody = document.getElementById('multiDataBody');
+  const rowsHtml = multiDatasetM.map((r, i) => {
+    let row = `<tr><td><strong>#${i + 1}</strong></td>`;
+    MULTI_VARS.forEach((v, idx) => {
+      const val = isImp ? v.toImp(r[v.id]) : r[v.id];
+      const dec = isImp ? v.iDec : v.mDec;
+      const cls = multiActiveMask[idx] ? '' : ' class="col-excluded"';
+      row += `<td${cls}>${val.toFixed(dec)}</td>`;
+    });
+    const yCls = y[i] > usl ? ' class="cell-oos"' : '';
+    row += `<td${yCls}>${y[i].toFixed(yDec)}</td>`;
+    row += `<td>${ols.yhat[i].toFixed(yDec)}</td>`;
+    row += `<td>${(ols.resid[i] >= 0 ? '+' : '') + ols.resid[i].toFixed(yDec)}</td></tr>`;
+    return row;
+  }).join('');
+  tbody.innerHTML = rowsHtml;
+}
+
+function checkDetectiveDiagnosis() {
+  const trueSet = new Set(MULTI_VARS.filter(v => Math.abs(multiTrueSD[v.id] || 0) > 1e-6).map(v => v.id));
+  const pickedSet = new Set(MULTI_VARS.filter((_, i) => multiActiveMask[i]).map(v => v.id));
+
+  let hits = 0, falseAlarms = [], missed = [];
+  MULTI_VARS.forEach(v => {
+    const isT = trueSet.has(v.id), isP = pickedSet.has(v.id);
+    if (isT && isP) hits++;
+    if (!isT && isP) falseAlarms.push(v.name);
+    if (isT && !isP) missed.push(v.name);
+  });
+
+  const perfect = falseAlarms.length === 0 && missed.length === 0;
+  const box = document.getElementById('detectiveResultBox');
+  const trueNames = MULTI_VARS.filter(v => trueSet.has(v.id)).map(v => v.name).join(', ');
+  box.innerHTML = `
+    <div class="callout ${perfect ? 'good' : 'warn'}">
+      <strong>${perfect ? 'Nailed It! 100% Accurate Root-Cause Model' : `Score: ${hits}/${trueSet.size} True Drivers Found`}</strong><br/>
+      <strong>True Process Drivers:</strong> ${trueNames}<br/>
+      ${missed.length ? `<strong>Missed:</strong> ${missed.join(', ')}<br/>` : ''}
+      ${falseAlarms.length ? `<strong>Red Herrings / Symptoms Kept:</strong> ${falseAlarms.join(', ')}` : ''}
+    </div>`;
+}
+
+function drawMultiActual(y, yhat, usl, yUnit, yDec) {
+  const svg = document.getElementById('multiActualSvg');
+  svg.innerHTML = '';
+  const W = 440, H = 205, pad = { l: 56, r: 16, t: 12, b: 36 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const all = [...y, ...yhat];
+  let lo = Math.min(...all), hi = Math.max(...all, usl);
+  const dp = (hi - lo) * 0.08 || 1;
+  lo -= dp; hi += dp;
+
+  const sx = v => pad.l + ((v - lo) / (hi - lo)) * pw;
+  const sy = v => pad.t + ph - ((v - lo) / (hi - lo)) * ph;
+
+  niceTicks(lo, hi, 5).forEach(t => {
+    svg.appendChild(svgEl('line', { x1: sx(t), y1: pad.t, x2: sx(t), y2: pad.t + ph, stroke: '#e6decb' }));
+    svg.appendChild(svgEl('line', { x1: pad.l, y1: sy(t), x2: pad.l + pw, y2: sy(t), stroke: '#e6decb' }));
+    svg.appendChild(svgEl('text', { x: sx(t), y: pad.t + ph + 15, 'text-anchor': 'middle', fill: '#7a6a52', 'font-size': 9.5 }, fmtAxis(t, yDec)));
+    svg.appendChild(svgEl('text', { x: pad.l - 6, y: sy(t) + 3.5, 'text-anchor': 'end', fill: '#7a6a52', 'font-size': 9.5 }, fmtAxis(t, yDec)));
+  });
+
+  svg.appendChild(svgEl('rect', { x: pad.l, y: pad.t, width: pw, height: ph, fill: 'none', stroke: '#c8b89a', 'stroke-width': 1.1 }));
+  // 45-degree ideal line
+  svg.appendChild(svgEl('line', { x1: sx(lo), y1: sy(lo), x2: sx(hi), y2: sy(hi), stroke: '#8b5e2a', 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }));
+  // USL horizontal line
+  svg.appendChild(svgEl('line', { x1: pad.l, y1: sy(usl), x2: pad.l + pw, y2: sy(usl), stroke: '#D84426', 'stroke-width': 1.4, 'stroke-dasharray': '3 3' }));
+  svg.appendChild(svgEl('text', { x: pad.l + 5, y: sy(usl) - 4, fill: '#9c2b14', 'font-size': 9.5, 'font-weight': 800 }, `USL (${usl.toFixed(yDec)})`));
+
+  for (let i = 0; i < y.length; i++) {
+    svg.appendChild(svgEl('circle', { cx: sx(yhat[i]), cy: sy(y[i]), r: 3.4, fill: y[i] > usl ? '#D84426' : '#3b6998', opacity: 0.78 }));
+  }
+
+  svg.appendChild(svgEl('text', { x: pad.l + pw / 2, y: H - 7, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 10.5, 'font-weight': 700 }, `Predicted Ŷ (${yUnit})`));
+  svg.appendChild(svgEl('text', { x: 14, y: pad.t + ph / 2, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 10.5, 'font-weight': 700, transform: `rotate(-90 14 ${pad.t + ph / 2})` }, `Actual Y (${yUnit})`));
+}
+
+function drawMultiPareto(activeIndices, ols) {
+  const svg = document.getElementById('multiParetoSvg');
+  svg.innerHTML = '';
+  const W = 440, H = 205, pad = { l: 132, r: 26, t: 12, b: 32 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const items = activeIndices.map((varIdx, k) => ({
+    name: MULTI_VARS[varIdx].name,
+    tAbs: Math.abs(ols.tStats[k + 1]),
+    p: ols.pVals[k + 1],
+    vif: ols.vifs[k + 1]
+  })).sort((a, b) => b.tAbs - a.tAbs);
+
+  const tCrit = tCritical(0.95, ols.dfE);
+  const xMax = Math.max(tCrit * 1.4, ...items.map(i => i.tAbs)) * 1.12;
+  const sx = v => pad.l + (v / xMax) * pw;
+  const rowH = ph / Math.max(1, items.length);
+
+  // Critical threshold line
+  const cx = sx(tCrit);
+  svg.appendChild(svgEl('line', { x1: cx, y1: pad.t, x2: cx, y2: pad.t + ph, stroke: '#D84426', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
+  svg.appendChild(svgEl('text', { x: cx + 4, y: pad.t + 11, fill: '#9c2b14', 'font-size': 9.5, 'font-weight': 800 }, `t_crit = ${tCrit.toFixed(2)}`));
+
+  items.forEach((it, idx) => {
+    const y = pad.t + idx * rowH + rowH * 0.18;
+    const bh = Math.max(10, rowH * 0.64);
+    const fill = it.vif >= 5 ? '#c8673a' : (it.p < 0.05 ? '#5c7a5c' : '#c8b89a');
+    svg.appendChild(svgEl('rect', { x: pad.l, y, width: Math.max(2, sx(it.tAbs) - pad.l), height: bh, rx: 3, fill }));
+    svg.appendChild(svgEl('text', { x: pad.l - 6, y: y + bh / 2 + 3.5, 'text-anchor': 'end', fill: '#2c2416', 'font-size': 10.5, 'font-weight': 700 }, it.name));
+    svg.appendChild(svgEl('text', { x: sx(it.tAbs) + 4, y: y + bh / 2 + 3.5, fill: '#2c2416', 'font-size': 10, 'font-weight': 700 }, it.tAbs.toFixed(2)));
+  });
+
+  svg.appendChild(svgEl('line', { x1: pad.l, y1: pad.t, x2: pad.l, y2: pad.t + ph, stroke: '#c8b89a', 'stroke-width': 1.2 }));
+  svg.appendChild(svgEl('text', { x: pad.l + pw / 2, y: H - 7, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 10.5, 'font-weight': 700 }, 'Standardized Effect Magnitude (|t-Statistic|)'));
+}
+
+function exportMultiCSV() {
+  const resp = MULTI_RESPONSES[document.getElementById('multiResponse').value];
+  const isImp = unitSystem === 'imperial';
+  const headers = [
+    ...MULTI_VARS.map(v => `${v.name} (${isImp ? v.iUnit : v.mUnit})`),
+    `${resp.name} (${isImp ? resp.iUnit : resp.mUnit})`
+  ];
+  const rows = multiDatasetM.map(r => [
+    ...MULTI_VARS.map(v => isImp ? v.toImp(r[v.id]) : r[v.id]),
+    isImp ? resp.toImp(r.y) : r.y
+  ]);
+  downloadCSV(`multiple_regression_${document.getElementById('multiResponse').value}_${unitSystem}.csv`, headers, rows);
+}
+
+/* ========================================================================== */
+/* MODULE 4: PREDICTOR & MACHINE SETUP MODE                                   */
+/* ========================================================================== */
+function resetPredictorBaseline() {
+  initPredBaseline();
+  renderPredictor();
+}
+
+function optimizePredictor() {
+  if (!multiLastFit) return;
+  const { ols, activeIndices } = multiLastFit;
+  // Move each active controllable variable toward the end of its safe operating range that lowers Y (smaller is better)
+  activeIndices.forEach((varIdx, k) => {
+    const v = MULTI_VARS[varIdx];
+    const b = ols.beta[k + 1];
+    // Stay within 15%..85% of range to avoid extreme extrapolation
+    const targetM = b > 0 ? v.mMin + (v.mMax - v.mMin) * 0.15 : v.mMin + (v.mMax - v.mMin) * 0.85;
+    predSettingsM[v.id] = targetM;
+  });
+  predConfirmPartsM = null;
+  renderPredictor();
+}
+
+function updatePredSlider(varId, displayVal) {
+  const v = MULTI_VARS.find(x => x.id === varId);
+  const valNum = parseFloat(displayVal);
+  predSettingsM[varId] = unitSystem === 'imperial' ? v.fromImp(valNum) : valNum;
+  predConfirmPartsM = null;
+  renderPredictor();
+}
+
+function runConfirmationLot() {
+  const resp = MULTI_RESPONSES[document.getElementById('multiResponse').value];
+  const noiseMult = multiMode === 'detective' ? 0.85 : parseFloat(document.getElementById('multiNoise').value);
+  const rng = mulberry32(Math.floor(Math.random() * 100000));
+  const parts = [];
+  for (let i = 0; i < 20; i++) {
+    let yM = resp.baseM;
+    MULTI_VARS.forEach(v => {
+      // Actual machine has tiny natural setup jitter around dialed setting
+      const actualX = predSettingsM[v.id] + randn(rng) * v.mSD * 0.04;
+      const z = (actualX - v.mBase) / v.mSD;
+      yM += (multiTrueSD[v.id] || 0) * z;
+    });
+    yM += randn(rng) * resp.noiseM * noiseMult;
+    parts.push(Math.max(resp.baseM * 0.1, yM));
+  }
+  predConfirmPartsM = parts;
+  renderPredictor();
+}
+
+function renderPredictor() {
+  if (!multiLastFit) renderMulti();
+  const { ols, activeIndices, respKey, isImp, yUnit, yDec } = multiLastFit;
+  const resp = MULTI_RESPONSES[respKey];
+  const usl = isImp ? resp.toImp(resp.uslM) : resp.uslM;
+  const maxVif = Math.max(1, ...ols.vifs.slice(1));
+
+  // Status banner
+  const statusEl = document.getElementById('predModelStatus');
+  statusEl.className = 'callout ' + (maxVif >= 5 ? 'warn' : 'info');
+  statusEl.innerHTML = `<strong>Active Model:</strong> ${resp.name} (${activeIndices.length} of 8 inputs, Adj R&sup2; = ${(ols.adjR2 * 100).toFixed(1)}%).` +
+    (maxVif >= 5 ? ` <strong style="color:#9c2b14;">Warning:</strong> Model has high multicollinearity (Max VIF ${maxVif.toFixed(1)})—predictions may be unstable if Vibration &amp; Noise are moved independently!` : '');
+
+  // Build sliders
+  const wrap = document.getElementById('predSlidersWrap');
+  wrap.innerHTML = '';
+  MULTI_VARS.forEach((v, idx) => {
+    const active = multiActiveMask[idx];
+    const unit = isImp ? v.iUnit : v.mUnit;
+    const dec = isImp ? v.iDec : v.mDec;
+    const dMin = isImp ? v.toImp(v.mMin) : v.mMin;
+    const dMax = isImp ? v.toImp(v.mMax) : v.mMax;
+    const dVal = isImp ? v.toImp(predSettingsM[v.id]) : predSettingsM[v.id];
+    const step = (dMax - dMin) / 100;
+
+    const div = document.createElement('div');
+    div.className = 'pred-slider-card' + (active ? '' : ' inactive');
+    div.innerHTML = `
+      <div class="control-header">
+        <span class="control-label">X<sub>${idx + 1}</sub>: ${v.name} ${active ? '' : '<span class="badge badge-muted">Not in Model</span>'}</span>
+        <span class="control-val">${dVal.toFixed(dec)} ${unit}</span>
+      </div>
+      <input type="range" min="${dMin}" max="${dMax}" step="${step}" value="${dVal}" ${active ? '' : 'disabled'} oninput="updatePredSlider('${v.id}', this.value)" />`;
+    wrap.appendChild(div);
+  });
+
+  // Evaluate prediction at current settings
+  const xVec = [1];
+  const xBaseVec = [1];
+  activeIndices.forEach(idx => {
+    const v = MULTI_VARS[idx];
+    xVec.push(isImp ? v.toImp(predSettingsM[v.id]) : predSettingsM[v.id]);
+    xBaseVec.push(isImp ? v.toImp(v.mBase) : v.mBase);
+  });
+
+  const yHat = xVec.reduce((s, val, j) => s + val * ols.beta[j], 0);
+  const tCrit = tCritical(0.95, ols.dfE);
+  const h = quadForm(xVec, ols.XtXinv);
+  const sePred = Math.sqrt(ols.mse * (1 + h));
+  const piLo = Math.max(0, yHat - tCrit * sePred);
+  const piHi = yHat + tCrit * sePred;
+
+  // Scrap risk (P(Y > USL)) and Cpu
+  const zUsl = (usl - yHat) / Math.max(1e-9, sePred);
+  const scrapPct = (1 - normalCDF(zUsl)) * 100;
+  const cpu = (usl - yHat) / Math.max(1e-9, 3 * sePred);
+
+  // KPIs
+  document.getElementById('kpiPredMean').textContent = `${yHat.toFixed(yDec)} ${yUnit}`;
+  document.getElementById('kpiPredUSL').textContent = `USL: ${usl.toFixed(yDec)} ${yUnit}`;
+  document.getElementById('kpiPredPI').textContent = `${piLo.toFixed(yDec)} – ${piHi.toFixed(yDec)} ${yUnit}`;
+  document.getElementById('kpiPredScrap').textContent = scrapPct < 0.05 ? '<0.1%' : scrapPct.toFixed(1) + '%';
+  document.getElementById('kpiPredScrapCard').className = 'kpi-card ' + (scrapPct > 5 ? 'bad' : scrapPct > 1 ? 'warn' : 'good');
+  document.getElementById('kpiPredCpu').textContent = cpu.toFixed(2);
+  document.getElementById('kpiPredCpkCard').className = 'kpi-card ' + (cpu >= 1.33 ? 'good' : cpu >= 1.0 ? 'warn' : 'bad');
+  document.getElementById('kpiPredCpuSub').textContent = cpu >= 1.33 ? 'Capable setup!' : cpu >= 1.0 ? 'Marginal capability' : 'High scrap risk';
+
+  // Setup Recipe
+  const recipe = activeIndices.map(idx => {
+    const v = MULTI_VARS[idx];
+    const dv = isImp ? v.toImp(predSettingsM[v.id]) : predSettingsM[v.id];
+    return `<strong>${v.name}:</strong> ${dv.toFixed(isImp ? v.iDec : v.mDec)} ${isImp ? v.iUnit : v.mUnit}`;
+  }).join(' &bull; ');
+  document.getElementById('predSetupRecipe').innerHTML = `<strong>Current Machine Setup Sheet:</strong><br/>${recipe}`;
+
+  // Confirmation lot summary
+  const confBox = document.getElementById('predConfirmSummary');
+  if (predConfirmPartsM) {
+    const parts = predConfirmPartsM.map(v => isImp ? resp.toImp(v) : v);
+    const pMean = mean(parts);
+    const inPI = parts.filter(v => v >= piLo && v <= piHi).length;
+    const oos = parts.filter(v => v > usl).length;
+    const goodMatch = inPI >= 17;
+    confBox.className = 'callout ' + (oos > 0 ? 'bad' : goodMatch ? 'good' : 'warn');
+    confBox.innerHTML = `<strong>20-Part Confirmation Lot Results:</strong><br/>
+      Actual Lot Mean: <strong>${pMean.toFixed(yDec)} ${yUnit}</strong> (Predicted: ${yHat.toFixed(yDec)} ${yUnit})<br/>
+      Parts inside 95% Prediction Interval: <strong>${inPI}/20</strong> &bull; Out-of-Spec (&gt;USL): <strong>${oos}/20</strong><br/>
+      ${goodMatch ? 'Your regression model accurately predicts the real machine!' : 'Notice the mismatch! Your model may be missing a true physical driver or suffering from multicollinearity.'}`;
+  } else {
+    confBox.className = 'callout';
+    confBox.innerHTML = `Click <strong>Run 20-Part Confirmation Lot</strong> to test your machine setup against the <em>true</em> underlying machine physics. If your Tab 3 model missed a key variable or kept noisy multicollinearity, the confirmation lot will expose it!`;
+  }
+
+  drawPredDist(yHat, sePred, piLo, piHi, usl, predConfirmPartsM ? predConfirmPartsM.map(v => isImp ? resp.toImp(v) : v) : null, yUnit, yDec);
+  drawPredContrib(activeIndices, ols, xVec, xBaseVec, yUnit, yDec);
+}
+
+function drawPredDist(yHat, sePred, piLo, piHi, usl, confirmParts, yUnit, yDec) {
+  const svg = document.getElementById('predDistSvg');
+  svg.innerHTML = '';
+  const W = 820, H = 215, pad = { l: 40, r: 24, t: 20, b: 38 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  let xMin = Math.min(piLo - sePred, usl * 0.25);
+  let xMax = Math.max(piHi + sePred, usl * 1.2);
+  if (confirmParts) {
+    xMin = Math.min(xMin, ...confirmParts);
+    xMax = Math.max(xMax, ...confirmParts);
+  }
+  xMin = Math.max(0, xMin);
+
+  const sx = v => pad.l + ((v - xMin) / Math.max(1e-9, xMax - xMin)) * pw;
+  const pdf = x => Math.exp(-0.5 * Math.pow((x - yHat) / Math.max(1e-9, sePred), 2));
+  const baseY = pad.t + ph;
+  const curveH = ph * 0.78;
+
+  // Spec pass/fail background tint
+  const uslX = sx(usl);
+  svg.appendChild(svgEl('rect', { x: uslX, y: pad.t, width: Math.max(0, pad.l + pw - uslX), height: ph, fill: 'rgba(216,68,38,0.09)' }));
+
+  // Normal curve polygon
+  const pts = [];
+  const scrapPts = [];
+  const N = 120;
+  for (let i = 0; i <= N; i++) {
+    const xv = xMin + (i / N) * (xMax - xMin);
+    const yv = baseY - pdf(xv) * curveH;
+    pts.push(`${sx(xv).toFixed(1)},${yv.toFixed(1)}`);
+    if (xv >= usl) scrapPts.push(`${sx(xv).toFixed(1)},${yv.toFixed(1)}`);
+  }
+  svg.appendChild(svgEl('polygon', { points: `${sx(xMin)},${baseY} ${pts.join(' ')} ${sx(xMax)},${baseY}`, fill: 'rgba(92,122,92,0.28)', stroke: '#5c7a5c', 'stroke-width': 2 }));
+  if (scrapPts.length > 1) {
+    svg.appendChild(svgEl('polygon', { points: `${uslX},${baseY} ${scrapPts.join(' ')} ${sx(xMax)},${baseY}`, fill: 'rgba(216,68,38,0.38)', stroke: 'none' }));
+  }
+
+  // 95% PI bracket
+  svg.appendChild(svgEl('line', { x1: sx(piLo), y1: pad.t + 12, x2: sx(piHi), y2: pad.t + 12, stroke: '#5c7a5c', 'stroke-width': 2.5 }));
+  svg.appendChild(svgEl('text', { x: (sx(piLo) + sx(piHi)) / 2, y: pad.t + 8, 'text-anchor': 'middle', fill: '#355235', 'font-size': 10.5, 'font-weight': 800 }, '95% Prediction Interval'));
+
+  // Predicted Mean line
+  svg.appendChild(svgEl('line', { x1: sx(yHat), y1: pad.t + 18, x2: sx(yHat), y2: baseY, stroke: '#8b5e2a', 'stroke-width': 2.5 }));
+  svg.appendChild(svgEl('text', { x: sx(yHat), y: baseY - curveH - 6, 'text-anchor': 'middle', fill: '#8b5e2a', 'font-size': 11, 'font-weight': 900 }, `Ŷ = ${yHat.toFixed(yDec)}`));
+
+  // USL line
+  svg.appendChild(svgEl('line', { x1: uslX, y1: pad.t, x2: uslX, y2: baseY, stroke: '#D84426', 'stroke-width': 2.4, 'stroke-dasharray': '5 3' }));
+  svg.appendChild(svgEl('text', { x: uslX + 5, y: pad.t + 18, fill: '#9c2b14', 'font-size': 11, 'font-weight': 900 }, `USL (${usl.toFixed(yDec)})`));
+
+  // Confirmation Lot Dots
+  if (confirmParts) {
+    confirmParts.forEach((p, idx) => {
+      const jitterY = baseY - 12 - (idx % 4) * 9;
+      svg.appendChild(svgEl('circle', {
+        cx: sx(p), cy: jitterY, r: 4.5,
+        fill: p > usl ? '#D84426' : '#3b6998',
+        stroke: '#faf7f2', 'stroke-width': 1
+      }));
+    });
+  }
+
+  // X Axis
+  svg.appendChild(svgEl('line', { x1: pad.l, y1: baseY, x2: pad.l + pw, y2: baseY, stroke: '#c8b89a', 'stroke-width': 1.2 }));
+  niceTicks(xMin, xMax, 7).forEach(t => {
+    svg.appendChild(svgEl('text', { x: sx(t), y: baseY + 16, 'text-anchor': 'middle', fill: '#7a6a52', 'font-size': 10.5 }, fmtAxis(t, yDec)));
+  });
+  svg.appendChild(svgEl('text', { x: pad.l + pw / 2, y: H - 6, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 11.5, 'font-weight': 700 }, `Predicted Quality Output (${yUnit})`));
+}
+
+function drawPredContrib(activeIndices, ols, xVec, xBaseVec, yUnit, yDec) {
+  const svg = document.getElementById('predContribSvg');
+  svg.innerHTML = '';
+  const W = 420, H = 195, pad = { l: 128, r: 22, t: 12, b: 30 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const contribs = activeIndices.map((varIdx, k) => ({
+    name: MULTI_VARS[varIdx].name,
+    delta: ols.beta[k + 1] * (xVec[k + 1] - xBaseVec[k + 1])
+  }));
+
+  const maxAbs = Math.max(1e-6, ...contribs.map(c => Math.abs(c.delta))) * 1.25;
+  const zeroX = pad.l + pw / 2;
+  const sx = v => zeroX + (v / maxAbs) * (pw / 2);
+  const rowH = ph / Math.max(1, contribs.length);
+
+  svg.appendChild(svgEl('line', { x1: zeroX, y1: pad.t, x2: zeroX, y2: pad.t + ph, stroke: '#8b5e2a', 'stroke-width': 1.4 }));
+
+  contribs.forEach((c, idx) => {
+    const y = pad.t + idx * rowH + rowH * 0.2;
+    const bh = Math.max(9, rowH * 0.6);
+    const x1 = Math.min(zeroX, sx(c.delta));
+    const w = Math.max(1.5, Math.abs(sx(c.delta) - zeroX));
+    // Negative delta is GOOD (smaller flatness/finish/concentricity is better)
+    const fill = c.delta <= 0 ? '#5c7a5c' : '#c8673a';
+    svg.appendChild(svgEl('rect', { x: x1, y, width: w, height: bh, rx: 2, fill }));
+    svg.appendChild(svgEl('text', { x: pad.l - 6, y: y + bh / 2 + 3.5, 'text-anchor': 'end', fill: '#2c2416', 'font-size': 10, 'font-weight': 700 }, c.name));
+  });
+
+  svg.appendChild(svgEl('text', { x: zeroX, y: H - 6, 'text-anchor': 'middle', fill: '#2c2416', 'font-size': 10, 'font-weight': 700 }, `← Improves Y | Shift from Baseline (${yUnit}) | Worsens Y →`));
+}
+
+/* ========================================================================== */
+/* INITIALIZATION                                                             */
+/* ========================================================================== */
+initPredBaseline();
+renderCorrelation();
+applySimpleScenario();
+regenerateMultiData(false);
+</script>
+</body>
+</html>
